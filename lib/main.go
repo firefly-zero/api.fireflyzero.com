@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/getsentry/sentry-go"
 	"github.com/jellydator/ttlcache/v3"
@@ -83,6 +84,7 @@ func setup(
 		Clock:   time.Now,
 		Stripe:  stripe.NewClient(config.StripeKey),
 		Cache:   cache,
+		Devices: installer.NewDevices(),
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)

@@ -6,7 +6,7 @@ import (
 
 type Devices = SyncMap[uint32, DeviceConn]
 
-func newDevices() Devices {
+func NewDevices() Devices {
 	return Devices{
 		mx:    &sync.Mutex{},
 		items: map[uint32]DeviceConn{},

@@ -2,7 +2,6 @@ package lib
 
 import (
 	"log/slog"
-	"maps"
 	"net/http"
 	"time"
 
@@ -26,6 +25,7 @@ type Server struct {
 	Clock   Clock
 	Stripe  *stripe.Client
 	Cache   Cache
+	Devices installer.Devices
 }
 
 func wrap(s Server, h josh.Handler) http.HandlerFunc {
@@ -36,7 +36,7 @@ func wrap(s Server, h josh.Handler) http.HandlerFunc {
 
 func wrapNoAuth(s Server, h josh.Handler) http.HandlerFunc {
 	h = withHeaders(h)
-	h = middlewares.With4(s.Config, s.Clock, s.Stripe, s.Cache, h)
+	h = middlewares.With5(s.Config, s.Clock, s.Stripe, s.Cache, s.Devices, h)
 	// Register Sentry before Recover because it re-raises panics.
 	if s.Config.SentryDSN != "" {
 		h = Sentry(h)
@@ -58,6 +58,7 @@ func (s Server) RegisterEndpoints(mux *http.ServeMux) {
 
 func (s Server) getRouter() josh.Router {
 	router := josh.Router{
+		// Shop.
 		"/products":      {GET: wrapNoAuth(s, withCache(10*time.Minute, shop.ListProducts))},
 		"/goal":          {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetGoal))},
 		"/rates":         {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetExchangeRates))},
@@ -65,12 +66,16 @@ func (s Server) getRouter() josh.Router {
 		"/order/{order}": {GET: wrap(s, shop.WithCustomer(shop.GetOrder))},
 		"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
 		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
+
+		// Installer.
+		"/upload/{id}":   {POST: wrapNoAuth(s, josh.Unwrap(installer.UploadFile))},
+		"/download/{id}": {GET: wrapNoAuth(s, josh.Unwrap(installer.DownloadFile))},
+
 		// Health checks.
 		"/healthz/live":  {GET: Live},
 		"/healthz/ready": {GET: Ready},
 		"/healthz/start": {GET: Start},
 	}
-	maps.Copy(router, installer.NewRouter())
 	if s.Config.Debug {
 		router["/dev/token"] = josh.Endpoint{
 			GET: josh.Wrap(middlewares.With2(s.Config, s.Logger, shared.GenerateToken)),
