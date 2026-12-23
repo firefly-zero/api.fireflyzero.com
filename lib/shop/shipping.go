@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"errors"
@@ -23,7 +23,7 @@ const EUR = 100
 //
 // Semantically equivalent to QUERY verb (GET with body)
 // which is not well-supported by browsers just yet.
-func queryShipping(r josh.Req) josh.Resp {
+func QueryShipping(r josh.Req) josh.Resp {
 	body, err := schemas.ReadBody[CheckoutReq](r, "shipping", "_add")
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})

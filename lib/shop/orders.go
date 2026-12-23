@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"fmt"
@@ -56,7 +56,7 @@ type CheckoutResp struct {
 // POST /checkout
 //
 // Create a new checkout session in Stripe and redirect the user there.
-func checkoutOrder(r josh.Req) josh.Resp {
+func CheckoutOrder(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 	customerID := josh.Must(josh.GetSingleton[CustomerID](r))
 
@@ -191,7 +191,7 @@ func checkoutOrder(r josh.Req) josh.Resp {
 // Get information about a specific order.
 //
 // Used by the order confirmation page.
-func getOrder(r josh.Req) josh.Resp {
+func GetOrder(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 	customerID := josh.Must(josh.GetSingleton[CustomerID](r))
 
@@ -219,7 +219,7 @@ func getOrder(r josh.Req) josh.Resp {
 // GET /orders
 //
 // List all orders of the user.
-func listOrders(r josh.Req) josh.Resp {
+func ListOrders(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 	customerID := josh.Must(josh.GetSingleton[CustomerID](r))
 

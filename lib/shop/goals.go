@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
@@ -16,7 +16,7 @@ type Goal struct {
 // GET /goal
 //
 // Get our financial goal and how much of it is reached.
-func getGoal(r josh.Req) josh.Resp {
+func GetGoal(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 	balance, err := client.V1Balance.Retrieve(r.Context(), nil)
 	if err != nil {

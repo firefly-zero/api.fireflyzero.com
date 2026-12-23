@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"cmp"
@@ -87,7 +87,7 @@ type Variant struct {
 //
 // List all products currently available for sale
 // (including products only available in a bundle).
-func listProducts(r josh.Req) josh.Resp {
+func ListProducts(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 
 	products, err := loadStripeList(client.V1Products.List(r.Context(), &stripe.ProductListParams{

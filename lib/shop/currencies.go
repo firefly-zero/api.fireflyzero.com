@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"github.com/orsinium-labs/josh"
 )
 
-func getExchangeRates(r josh.Req) josh.Resp {
+func GetExchangeRates(r josh.Req) josh.Resp {
 	client := http.Client{}
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, "https://open.er-api.com/v6/latest/EUR", nil)
 	if err != nil {

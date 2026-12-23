@@ -8,6 +8,7 @@ import (
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shop"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/orsinium-labs/josh"
 	"github.com/orsinium-labs/josh/middlewares"
@@ -57,13 +58,13 @@ func (s Server) RegisterEndpoints(mux *http.ServeMux) {
 
 func (s Server) getRouter() josh.Router {
 	router := josh.Router{
-		"/products":      {GET: wrapNoAuth(s, withCache(10*time.Minute, listProducts))},
-		"/goal":          {GET: wrapNoAuth(s, withCache(5*time.Minute, getGoal))},
-		"/rates":         {GET: wrapNoAuth(s, withCache(5*time.Minute, getExchangeRates))},
-		"/checkout":      {POST: wrap(s, withCustomer(checkoutOrder))},
-		"/order/{order}": {GET: wrap(s, withCustomer(getOrder))},
-		"/orders":        {GET: wrap(s, withCustomer(listOrders))},
-		"/shipping":      {POST: wrap(s, withCustomer(queryShipping))},
+		"/products":      {GET: wrapNoAuth(s, withCache(10*time.Minute, shop.ListProducts))},
+		"/goal":          {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetGoal))},
+		"/rates":         {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetExchangeRates))},
+		"/checkout":      {POST: wrap(s, shop.WithCustomer(shop.CheckoutOrder))},
+		"/order/{order}": {GET: wrap(s, shop.WithCustomer(shop.GetOrder))},
+		"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
+		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
 		// Health checks.
 		"/healthz/live":  {GET: Live},
 		"/healthz/ready": {GET: Ready},

@@ -1,4 +1,4 @@
-package lib
+package shop
 
 import (
 	"errors"
@@ -15,7 +15,7 @@ type CustomerID = shared.CustomerID
 
 var customerIDs = SafeMap[string, CustomerID]{}
 
-func withCustomer(h josh.Handler) josh.Handler {
+func WithCustomer(h josh.Handler) josh.Handler {
 	return func(r josh.Req) josh.Resp {
 		customerID, err := ensureCustomerID(r)
 		if err != nil {
