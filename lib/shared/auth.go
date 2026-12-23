@@ -1,4 +1,4 @@
-package lib
+package shared
 
 import (
 	"context"
@@ -12,6 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/orsinium-labs/josh"
 )
+
+type CustomerID string
 
 type jwtClaims struct {
 	jwt.RegisteredClaims
@@ -33,7 +35,7 @@ const (
 	jwkSetURL = "https://kxllbgiurjbkwtjarkec.supabase.co/auth/v1/.well-known/jwks.json"
 )
 
-func newKeyFunc(ctx context.Context, config Config) jwt.Keyfunc {
+func NewKeyFunc(ctx context.Context, config Config) jwt.Keyfunc {
 	// TODO(@orsinium): pass http.Client from main.go
 	jwkSet := josh.Must(keyfunc.NewDefaultCtx(ctx, []string{jwkSetURL}))
 	return func(token *jwt.Token) (any, error) {
@@ -46,7 +48,7 @@ func newKeyFunc(ctx context.Context, config Config) jwt.Keyfunc {
 }
 
 // Validate JWT token and extract the user email.
-func authValidator(keyFunc jwt.Keyfunc) func(string) (JWT, error) {
+func AuthValidator(keyFunc jwt.Keyfunc) func(string) (JWT, error) {
 	return func(rawToken string) (JWT, error) {
 		token, err := jwt.ParseWithClaims(
 			rawToken,
@@ -89,7 +91,7 @@ type TokenResp struct {
 // Generate a new valid JWT token.
 //
 // Available only on dev. Used to generate auth header for testing purposes.
-func generateToken(r josh.Req) josh.Resp {
+func GenerateToken(r josh.Req) josh.Resp {
 	config := josh.Must(josh.GetSingleton[Config](r))
 	if !config.Debug {
 		panic("GET token endpoint must be available only on dev")

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/firefly-zero/api.fireflyzero.com/lib"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/stripe/stripe-go/v84"
 )
 
@@ -20,7 +20,7 @@ func main() {
 }
 
 func run() error {
-	config := lib.Config{}
+	config := shared.Config{}
 	err := config.ParseEnv(os.Environ())
 	if err != nil {
 		return fmt.Errorf("read config: %v", err)

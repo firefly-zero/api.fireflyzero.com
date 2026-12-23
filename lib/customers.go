@@ -6,11 +6,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/orsinium-labs/josh"
 	"github.com/stripe/stripe-go/v84"
 )
 
-type CustomerID string
+type CustomerID = shared.CustomerID
 
 var customerIDs = SafeMap[string, CustomerID]{}
 
@@ -18,7 +19,7 @@ func withCustomer(h josh.Handler) josh.Handler {
 	return func(r josh.Req) josh.Resp {
 		customerID, err := ensureCustomerID(r)
 		if err != nil {
-			return ServerErrorR(r, "failed to fetch customer info", err)
+			return shared.ServerErrorR(r, "failed to fetch customer info", err)
 		}
 		r = josh.Must(josh.WithSingleton(r, customerID))
 		return h(r)
@@ -26,7 +27,7 @@ func withCustomer(h josh.Handler) josh.Handler {
 }
 
 func ensureCustomerID(r josh.Req) (CustomerID, error) {
-	jwt := josh.Must(josh.GetSingleton[JWT](r))
+	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 
 	if jwt.CustomerID != "" {
 		return jwt.CustomerID, nil
@@ -45,7 +46,7 @@ func ensureCustomerID(r josh.Req) (CustomerID, error) {
 }
 
 func ensureCustomer(r josh.Req) (*stripe.Customer, error) {
-	jwt := josh.Must(josh.GetSingleton[JWT](r))
+	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 
 	// Find customer.

@@ -4,13 +4,14 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/getsentry/sentry-go"
 	"github.com/orsinium-labs/josh"
 )
 
 func withUserInfo(h josh.Handler) josh.Handler {
 	return func(r josh.Req) josh.Resp {
-		jwt := josh.Must(josh.GetSingleton[JWT](r))
+		jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 
 		// https://docs.sentry.io/platforms/go/enriching-events/identify-user/
 		hub := sentry.GetHubFromContext(r.Context()) //nolint:contextcheck

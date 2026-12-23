@@ -1,19 +1,15 @@
 package installer
 
 import (
-	"fmt"
 	"os"
 	"testing"
+
+	"github.com/matryer/is"
 )
 
-func eq[T comparable](a, b T) {
-	if a != b {
-		panic(fmt.Sprintf("%v != %v", a, b))
-	}
-}
-
 func TestReadRom(t *testing.T) {
-	file, err := os.Open("../test_data/lux.gates.zip")
+	is := is.New(t)
+	file, err := os.Open("../../test_data/lux.gates.zip")
 	if err != nil {
 		t.Fatalf("open test file: %v", err)
 	}
@@ -21,8 +17,8 @@ func TestReadRom(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read rom: %v", err)
 	}
-	eq(len(rom.files), 5)
-	eq(rom.meta.authorID, "lux")
-	eq(rom.meta.authorName, "Lux")
-	eq(rom.meta.appID, "gates")
+	is.Equal(len(rom.files), 5)
+	is.Equal(rom.meta.authorID, "lux")
+	is.Equal(rom.meta.authorName, "Lux")
+	is.Equal(rom.meta.appID, "gates")
 }

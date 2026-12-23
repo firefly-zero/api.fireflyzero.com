@@ -5,12 +5,13 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	sentryslog "github.com/getsentry/sentry-go/slog"
 	"github.com/lmittmann/tint"
 	"github.com/orsinium-labs/josh"
 )
 
-func NewLogHandler(config Config) slog.Handler {
+func NewLogHandler(config shared.Config) slog.Handler {
 	handler := newJSONHandler(config)
 	if config.SentryDSN != "" {
 		sentryHandler := newSentryHandler()
@@ -20,7 +21,7 @@ func NewLogHandler(config Config) slog.Handler {
 }
 
 // JSON logger on prod, a pretty colorful plaintext logger on dev.
-func newJSONHandler(config Config) slog.Handler {
+func newJSONHandler(config shared.Config) slog.Handler {
 	opts := &slog.HandlerOptions{}
 	if config.Debug {
 		opts.Level = slog.LevelDebug
@@ -58,7 +59,7 @@ func newSentryHandler() slog.Handler {
 // Extract from Context attributes for logging into Sentry.
 func extractSentryAttrs(ctx context.Context) []slog.Attr {
 	attrs := make([]slog.Attr, 0)
-	jwt, jwtErr := josh.CGetSingleton[JWT](ctx)
+	jwt, jwtErr := josh.CGetSingleton[shared.JWT](ctx)
 	if jwtErr == nil {
 		attrs = append(attrs, slog.Group("user",
 			slog.String("email", jwt.Email),

@@ -1,4 +1,4 @@
-package lib
+package shared
 
 import "github.com/orsinium-labs/configenv"
 

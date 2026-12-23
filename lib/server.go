@@ -1,16 +1,13 @@
 package lib
 
 import (
-	"context"
-	"errors"
 	"log/slog"
 	"maps"
-	"math/rand/v2"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/orsinium-labs/josh"
 	"github.com/orsinium-labs/josh/middlewares"
@@ -19,9 +16,11 @@ import (
 
 type Clock func() time.Time
 
+var ServerErrorR = shared.ServerErrorR
+
 type Server struct {
 	Logger  *slog.Logger
-	Config  Config
+	Config  shared.Config
 	KeyFunc jwt.Keyfunc
 	Clock   Clock
 	Stripe  *stripe.Client
@@ -30,7 +29,7 @@ type Server struct {
 
 func wrap(s Server, h josh.Handler) http.HandlerFunc {
 	h = withUserInfo(h)
-	h = middlewares.Auth(authValidator(s.KeyFunc), h)
+	h = middlewares.Auth(shared.AuthValidator(s.KeyFunc), h)
 	return wrapNoAuth(s, h)
 }
 
@@ -73,47 +72,8 @@ func (s Server) getRouter() josh.Router {
 	maps.Copy(router, installer.NewRouter())
 	if s.Config.Debug {
 		router["/dev/token"] = josh.Endpoint{
-			GET: josh.Wrap(middlewares.With2(s.Config, s.Logger, generateToken)),
+			GET: josh.Wrap(middlewares.With2(s.Config, s.Logger, shared.GenerateToken)),
 		}
 	}
 	return router
-}
-
-// Equivalent to [ServerErrorC] but accepts request
-// and doesn't log errors caused by client disconnecting.
-func ServerErrorR(r josh.Req, msg string, err error) josh.Resp {
-	ctx := r.Context()
-	if errors.Is(err, context.Canceled) {
-		select {
-		case <-ctx.Done():
-			return josh.NoResponse()
-		default:
-		}
-	}
-	return ServerErrorC(ctx, msg, err)
-}
-
-// Log the error and return InternalServerError response.
-//
-// The msg is included in both the response and the logs. It should be user-friendly.
-// The err is included only in the logs. It should be informative for engineers.
-//
-// Each error includes a random code that can be used to map user complaints
-// to log records.
-func ServerErrorC(ctx context.Context, msg string, err error) josh.Resp {
-	errCode := strconv.FormatInt(rand.Int64(), 36)[:8]
-
-	// Write the error into the logs.
-	// The logger should be always available in the context.
-	// But if, for some reason, it's not, we don't want to explode the application.
-	// So, we ignore it. And what else would you do, log it?!
-	logger, _ := josh.CGetSingleton[*slog.Logger](ctx)
-	if logger != nil {
-		logger.ErrorContext(ctx, msg, "error", err, "error_code", errCode)
-	}
-
-	return josh.InternalServerError(josh.Error{
-		Detail: msg,
-		Code:   errCode,
-	})
 }

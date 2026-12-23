@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/getsentry/sentry-go"
 	"github.com/jellydator/ttlcache/v3"
 	"github.com/rs/cors"
@@ -16,7 +17,7 @@ import (
 )
 
 func Run() error {
-	config := Config{}
+	config := shared.Config{}
 	err := config.ParseEnv(os.Environ())
 	if err != nil {
 		return fmt.Errorf("read config: %v", err)
@@ -68,7 +69,7 @@ func Run() error {
 }
 
 func setup(
-	config Config,
+	config shared.Config,
 	logger *slog.Logger,
 	cache Cache,
 ) *http.Server {
@@ -78,7 +79,7 @@ func setup(
 	server := Server{
 		Logger:  logger,
 		Config:  config,
-		KeyFunc: newKeyFunc(context.Background(), config),
+		KeyFunc: shared.NewKeyFunc(context.Background(), config),
 		Clock:   time.Now,
 		Stripe:  stripe.NewClient(config.StripeKey),
 		Cache:   cache,

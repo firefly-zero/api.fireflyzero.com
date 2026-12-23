@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/google/go-cmp/cmp"
 	"github.com/lmittmann/tint"
 	"github.com/matryer/is"
@@ -60,7 +61,7 @@ func NewTestClient(t *testing.T) TestClient {
 	clock := &TestClock{}
 	server := lib.Server{
 		Logger: logger,
-		Config: lib.Config{
+		Config: shared.Config{
 			AuthSecret: "TEST_SECRET",
 			BuildTime:  "2023-12-31",
 			Debug:      true,

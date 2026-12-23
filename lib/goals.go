@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/orsinium-labs/josh"
 	"github.com/stripe/stripe-go/v84"
 )
@@ -19,7 +20,7 @@ func getGoal(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
 	balance, err := client.V1Balance.Retrieve(r.Context(), nil)
 	if err != nil {
-		return ServerErrorR(r, "failed to fetch balance", err)
+		return shared.ServerErrorR(r, "failed to fetch balance", err)
 	}
 	return josh.Ok(josh.Data[Goal]{
 		ID:   "1",
