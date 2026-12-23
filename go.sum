@@ -28,6 +28,8 @@ github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
 github.com/jellydator/ttlcache/v3 v3.4.1 h1:bOdXmXiycyK6E6Qjyuj5vl+/vU3SCOoDs8a86NbHjAQ=
 github.com/jellydator/ttlcache/v3 v3.4.1/go.mod h1:j7LO12PNghFg5+0v9budMAT4rDK4JY969jb9vOdOBBk=
+github.com/klauspost/compress v1.21.0 h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
+github.com/klauspost/compress v1.21.0/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/lmittmann/tint v1.2.0 h1:AogHRHy8HUJUnNJBHJlYa+fR4YY8mko2cnCp67xn9JY=
 github.com/lmittmann/tint v1.2.0/go.mod h1:HIS3gSy7qNwGCj+5oRjAutErFBl4BzdQP6cJZ0NfMwE=
 github.com/lmittmann/tint v1.2.1 h1:zOadah+f+nSm3jZM044jOsqh0+vSfgG/d9Ota9a/TLE=
@@ -40,6 +42,8 @@ github.com/orsinium-labs/josh v1.9.3 h1:XlImoh8LWlGPiXMigJ/kt8pY9WjWuri9zQlk82aG
 github.com/orsinium-labs/josh v1.9.3/go.mod h1:lk3Jqjmj4tjHK7O6w500FZTsL87DUv17NxltvWPUfL8=
 github.com/orsinium-labs/jsony v1.2.0 h1:5zfzAblEqE8bK3Dw62dCc5rjXzgNkx3467LqNreWRpQ=
 github.com/orsinium-labs/jsony v1.2.0/go.mod h1:QWdjM0+NmiPsj6bxGZFpo2xaZMtDqh9rc5qSVGqwQaE=
+github.com/orsinium-labs/postcard v1.0.0 h1:xOXYIimcngj29PRr+gFpi6T6tOr+N16eSNGDqmms7hw=
+github.com/orsinium-labs/postcard v1.0.0/go.mod h1:MOaA6/HGJ2Kx7M+sfbHGUafnGRKfU4umOLFQHllBVD0=
 github.com/orsinium-labs/valdo v1.3.1 h1:7HQjKyT6hB4RRQ/8DkRVHMS8Ndi3mOuGvtmWBl4VGrE=
 github.com/orsinium-labs/valdo v1.3.1/go.mod h1:paR49LayQ8uYXtZitgrGxRapuGB4l+N4ZmdCqMSjhXs=
 github.com/pingcap/errors v0.11.4 h1:lFuQV/oaUMGcD2tqt+01ROSmJs75VG1ToEOkZIZ4nE4=

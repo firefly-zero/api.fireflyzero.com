@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"maps"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/orsinium-labs/josh"
 	"github.com/orsinium-labs/josh/middlewares"
@@ -68,6 +70,7 @@ func (s Server) getRouter() josh.Router {
 		"/healthz/ready": {GET: Ready},
 		"/healthz/start": {GET: Start},
 	}
+	maps.Copy(router, installer.NewRouter())
 	if s.Config.Debug {
 		router["/dev/token"] = josh.Endpoint{
 			GET: josh.Wrap(middlewares.With2(s.Config, s.Logger, generateToken)),

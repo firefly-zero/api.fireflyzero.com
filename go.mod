@@ -10,11 +10,13 @@ require (
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
 	github.com/jellydator/ttlcache/v3 v3.4.1
+	github.com/klauspost/compress v1.21.0
 	github.com/lmittmann/tint v1.2.1
 	github.com/matryer/is v1.4.1
 	github.com/orsinium-labs/configenv v1.1.0
 	github.com/orsinium-labs/josh v1.9.3
 	github.com/orsinium-labs/jsony v1.2.0
+	github.com/orsinium-labs/postcard v1.0.0
 	github.com/orsinium-labs/valdo v1.3.1
 	github.com/rs/cors v1.11.1
 	github.com/stripe/stripe-go/v84 v84.4.1
