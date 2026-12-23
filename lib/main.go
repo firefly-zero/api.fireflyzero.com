@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
 	"time"
 
 	"github.com/getsentry/sentry-go"
@@ -48,6 +49,21 @@ func Run() error {
 		logger,
 		cache,
 	)
+
+	// Graceful shutdown.
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+	go func() {
+		<-ctx.Done()
+		logger.Info("draining HTTP connections...")
+		subCtx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
+		defer cancel()
+		err := httpServer.Shutdown(subCtx)
+		if err != nil {
+			logger.Error("HTTP server shutdown error", "error", err)
+		}
+	}()
+
 	return httpServer.ListenAndServe()
 }
 
