@@ -14,7 +14,7 @@ require (
 	github.com/lmittmann/tint v1.2.1
 	github.com/matryer/is v1.4.1
 	github.com/orsinium-labs/configenv v1.1.0
-	github.com/orsinium-labs/josh v1.9.3
+	github.com/orsinium-labs/josh v1.10.0
 	github.com/orsinium-labs/jsony v1.2.0
 	github.com/orsinium-labs/postcard v1.0.0
 	github.com/orsinium-labs/valdo v1.3.1

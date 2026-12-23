@@ -48,8 +48,8 @@ func NewKeyFunc(ctx context.Context, config Config) jwt.Keyfunc {
 }
 
 // Validate JWT token and extract the user email.
-func AuthValidator(keyFunc jwt.Keyfunc) func(string) (JWT, error) {
-	return func(rawToken string) (JWT, error) {
+func AuthValidator(keyFunc jwt.Keyfunc) func(josh.Req, string) (JWT, error) {
+	return func(r josh.Req, rawToken string) (JWT, error) {
 		token, err := jwt.ParseWithClaims(
 			rawToken,
 			&jwtClaims{},
