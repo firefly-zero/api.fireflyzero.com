@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/orsinium-labs/josh"
 	"github.com/stripe/stripe-go/v84"
 )
@@ -89,8 +90,10 @@ type Variant struct {
 // (including products only available in a bundle).
 func ListProducts(r josh.Req) josh.Resp {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
-	products, err := loadStripeList(client.V1Products.List(r.Context(), &stripe.ProductListParams{
+	// Fetch the base product info (name, prices, etc.) from Stripe.
+	stripeProductList, err := loadStripeList(client.V1Products.List(r.Context(), &stripe.ProductListParams{
 		Active: new(true),
 	}))
 	if err != nil {
@@ -103,27 +106,43 @@ func ListProducts(r josh.Req) josh.Resp {
 	if err != nil {
 		return ServerErrorR(r, "failed to retrieve the list of prices", err)
 	}
+	stripeProducts := make(map[string]*stripe.Product, len(stripeProductList))
+	for _, p := range stripeProductList {
+		stripeProducts[p.ID] = p
+	}
 
-	slices.SortStableFunc(products, cmpProducts)
-	resps := make([]josh.Data[Product], len(products))
-	for i, product := range products {
-		productPrices := filterProductPrices(prices, product)
-		resps[i] = formatProduct(product, productPrices)
+	// Fetch the product metadata from the DB.
+	// While we could store it in Stripe metadata,
+	// there is no validation for it in Stripe, so managing that is hell.
+	dbProducts, err := queries.ListProducts(r.Context())
+	if err != nil {
+		return ServerErrorR(r, "failed to retrieve the list of product infos", err)
+	}
+
+	slices.SortStableFunc(dbProducts, cmpProducts)
+	resps := make([]josh.Data[Product], 0, len(stripeProducts))
+	for _, dbProduct := range dbProducts {
+		stripeProduct := stripeProducts[dbProduct.ID]
+		if stripeProduct == nil {
+			continue
+		}
+		productPrices := filterProductPrices(prices, stripeProduct)
+		resps = append(resps, formatProduct(dbProduct, stripeProduct, productPrices))
 	}
 	return josh.Ok(resps)
 }
 
-func cmpProducts(a, b *stripe.Product) int {
+func cmpProducts(a, b db.Product) int {
 	// If both products have position set, sort by the position.
-	aPos := a.Metadata["position"]
-	bPos := a.Metadata["position"]
+	aPos := a.Position
+	bPos := b.Position
 	if aPos != bPos {
 		return cmp.Compare(aPos, bPos)
 	}
 
 	// Bundles go next.
-	aBundle := a.Metadata["products"] != ""
-	bBundle := b.Metadata["products"] != ""
+	aBundle := len(a.Products) != 0
+	bBundle := len(b.Products) != 0
 	if aBundle != bBundle {
 		if aBundle {
 			return -1
@@ -132,7 +151,7 @@ func cmpProducts(a, b *stripe.Product) int {
 		}
 	}
 
-	return cmp.Compare(a.Name, b.Name)
+	return cmp.Compare(a.Slug, b.Slug)
 }
 
 // Get the sorted list of prices for the given product.
@@ -154,7 +173,7 @@ func filterProductPrices(prices []*stripe.Price, product *stripe.Product) []*str
 	return productPrices
 }
 
-func formatProduct(p *stripe.Product, prices []*stripe.Price) josh.Data[Product] {
+func formatProduct(dbP db.Product, stP *stripe.Product, prices []*stripe.Price) josh.Data[Product] {
 	variants := make([]josh.Data[Variant], len(prices))
 	for i, price := range prices {
 		variants[i] = josh.Data[Variant]{
@@ -167,19 +186,11 @@ func formatProduct(p *stripe.Product, prices []*stripe.Price) josh.Data[Product]
 		}
 	}
 	var image *string
-	if len(p.Images) != 0 {
-		image = &p.Images[0]
-	}
-	var badge *string
-	if p.Metadata["badge"] != "" {
-		badge = new(p.Metadata["badge"])
-	}
-	var badgeIcon *string
-	if p.Metadata["badge-icon"] != "" {
-		badgeIcon = new(p.Metadata["badge-icon"])
+	if len(stP.Images) != 0 {
+		image = &stP.Images[0]
 	}
 	products := []BundleProduct{}
-	for slug := range strings.SplitSeq(p.Metadata["products"], ",") {
+	for _, slug := range dbP.Products {
 		slug = strings.TrimSpace(slug)
 		if slug != "" {
 			if len(products) > 0 && products[len(products)-1].Slug == slug {
@@ -194,17 +205,17 @@ func formatProduct(p *stripe.Product, prices []*stripe.Price) josh.Data[Product]
 		}
 	}
 	return josh.Data[Product]{
-		ID:   p.ID,
+		ID:   stP.ID,
 		Type: "product",
 		Attributes: Product{
-			Name:        p.Name,
-			Slug:        p.Metadata["slug"],
-			Description: p.Description,
+			Name:        stP.Name,
+			Slug:        dbP.Slug,
+			Description: stP.Description,
 			Image:       image,
-			Badge:       badge,
-			BadgeIcon:   badgeIcon,
-			OutOfStock:  p.Metadata["out-of-stock"] == "true",
-			Hidden:      p.Metadata["hidden"] == "true",
+			Badge:       dbP.BadgeText,
+			BadgeIcon:   dbP.BadgeIcon,
+			OutOfStock:  dbP.Stock > 0,
+			Hidden:      dbP.Hidden,
 			Variants:    variants,
 			Products:    products,
 		},
