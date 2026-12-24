@@ -1,7 +1,6 @@
 package schemas
 
 import (
-	"github.com/orsinium-labs/jsony"
 	. "github.com/orsinium-labs/valdo/valdo" //nolint:revive,staticcheck
 )
 
@@ -27,26 +26,21 @@ func init() {
 		P("items", Array(item)),
 	))
 
+	link := S(MinLen(11), MaxLen(240), Pattern(`^https://.+$`))
+	add("publisher", "_add", O(
+		P("name", S(MinLen(2), MaxLen(40))),
+		P("links", Map(link, MinProperties(1), MaxProperties(16))),
+		P("short", S(MinLen(4), MaxLen(140))),
+
+		P("about", Nullable(S(MinLen(10), MaxLen(10_000)))),
+		P("pronouns", Nullable(S(MinLen(3), MaxLen(17), Pattern(`^[a-z]{1,8}/[a-z]{1,8}$`)))),
+	))
+
 	errSchema := O(
-		P("detail", Meta{
-			Description: "User-friendly error message text.",
-			Example:     jsony.SafeString("failed to save image"),
-			Validator:   S(MinLen(1)),
-		}),
-		P("code", Meta{
-			Description: "Error code that can be used in crash reports to find relevant backend logs.",
-			Example:     jsony.SafeString("X98bHj12"),
-			Validator:   S(MinLen(8), MaxLen(8)),
-		}).Optional(),
+		P("detail", S(MinLen(1))),
+		P("code", S(MinLen(8), MaxLen(8))).Optional(),
 		P("source", O(
-			P("pointer", Meta{
-				Description: "Path to the request body value that caused the error.",
-				Example:     jsony.SafeString("/data/attributes/username"),
-				Validator: S(
-					MinLen(2), MaxLen(64),
-					Pattern(`\/[a-z_\/]+`),
-				),
-			}),
+			P("pointer", S(MinLen(2), MaxLen(64), Pattern(`\/[a-z_\/]+`))),
 		)).Optional(),
 	)
 	registry["error"] = errSchema

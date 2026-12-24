@@ -1,6 +1,12 @@
 package shared
 
-import "github.com/orsinium-labs/configenv"
+import (
+	"time"
+
+	"github.com/orsinium-labs/configenv"
+)
+
+type Clock func() time.Time
 
 type Config struct {
 	PostgresURL string

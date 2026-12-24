@@ -1,7 +1,6 @@
 package schemas
 
 import (
-	"github.com/orsinium-labs/jsony"
 	. "github.com/orsinium-labs/valdo/valdo" //nolint:revive,staticcheck
 )
 
@@ -31,9 +30,9 @@ func add(name, suffix string, v Validator) {
 }
 
 func wrapData(name, suffix string, v Validator) Validator {
-	id := Meta{
-		Validator: String(MinLen(1), MaxLen(18), Pattern(`^[1-9][0-9]*$`)),
-		Example:   jsony.SafeString("13"),
+	id := String(MinLen(1), MaxLen(18), Pattern(`^[1-9][0-9]*$`))
+	if name == "publisher" {
+		id = S(MinLen(1), MaxLen(16), Pattern(`^[a-z0-9-]+$`))
 	}
 	data := O(
 		P("id", id),

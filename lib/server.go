@@ -7,6 +7,7 @@ import (
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/publishing"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shop"
 	"github.com/golang-jwt/jwt/v5"
@@ -15,15 +16,13 @@ import (
 	"github.com/stripe/stripe-go/v84"
 )
 
-type Clock func() time.Time
-
 var ServerErrorR = shared.ServerErrorR
 
 type Server struct {
 	Logger  *slog.Logger
 	Config  shared.Config
 	KeyFunc jwt.Keyfunc
-	Clock   Clock
+	Clock   shared.Clock
 	Stripe  *stripe.Client
 	Cache   Cache
 	Devices installer.Devices
@@ -76,6 +75,11 @@ func (s Server) getRouter() josh.Router {
 		"/order/{order}": {GET: wrap(s, shop.WithCustomer(shop.GetOrder))},
 		"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
 		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
+
+		// Publishing.
+		"/publisher": {
+			POST: wrap(s, shop.WithCustomer(publishing.AddPublisher)),
+		},
 
 		// Installer.
 		"/upload/{id}":   {POST: wrapNoAuth(s, josh.Unwrap(installer.UploadFile))},

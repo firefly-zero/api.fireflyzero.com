@@ -2,10 +2,15 @@
 -- +goose StatementBegin
 
 CREATE TYPE visibility AS ENUM (
-    'blocked',  -- Removed by moderator. Only moderators can make it visible again.
-    'hidden',   -- Not show in the catalog at all.
+    'hidden',   -- Not shown in the catalog at all.
     'unlisted', -- Can only be viewed in catalog using a direct link.
     'public'    -- Can be viewed by anyone.
+);
+
+CREATE TYPE moderation AS ENUM (
+    'pending',  -- Waiting for moderator's review.
+    'blocked',  -- Moderator rejected the item.
+    'approved'  -- Moderator approved the item.
 );
 
 CREATE TABLE products (
@@ -46,8 +51,9 @@ CREATE TABLE publishers (
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "visibility"        visibility      NOT NULL DEFAULT 'public',
+    "moderation"        moderation      NOT NULL DEFAULT 'pending',
+    "links"             jsonb           NOT NULL,
 
-    "links"             jsonb           NOT NULL DEFAULT '{}',
     "about"             text            NULL DEFAULT NULL       CHECK ("about" <> ''),
     "pronouns"          varchar(17)     NULL DEFAULT NULL       CHECK ("pronouns" <> ''),
 
@@ -72,6 +78,7 @@ CREATE TABLE apps (
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "desc"              text            NOT NULL                CHECK ("desc" <> ''),
     "visibility"        visibility      NOT NULL DEFAULT 'public',
+    "moderation"        moderation      NOT NULL DEFAULT 'pending',
 
     "coauthor"          varchar(16)     NULL DEFAULT NULL REFERENCES publishers(id) ON DELETE SET NULL,
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
