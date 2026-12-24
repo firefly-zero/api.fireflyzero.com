@@ -58,6 +58,27 @@ tasks:
       - "{{.COMPOSE}} down {{.CLI_ARGS}}"
 
   # Database management.
+  goose:
+    desc: "Run a goose (migrations management tool) subcommand"
+    cmds:
+      - go run ./migrations {{.CLI_ARGS}}
+  goose:create:
+    desc: create a new empty migration with the given name
+    cmds:
+      - test "{{.CLI_ARGS}}"
+      - go run ./migrations create {{.CLI_ARGS}} sql
+  goose:up:
+    desc: apply all pending migrations
+    cmds:
+      - go run ./migrations up
+  goose:down:
+    desc: unapply the latest migrations
+    cmds:
+      - go run ./migrations down
+  goose:wipe:
+    desc: clear the database by unapplying all migrations
+    cmds:
+      - go run ./migrations down-to 0
   sqlc:
     desc: run an sqlc (SQL queries generator) subcommand
     cmds:

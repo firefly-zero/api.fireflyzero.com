@@ -60,7 +60,7 @@ CREATE TABLE apps (
 );
 
 CREATE TABLE app_categories (
-    "app"               varchar(33)     NOT NULL REFERENCES app(id) ON DELETE CASCADE,
+    "app"               varchar(33)     NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
     "category"          smallint        NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
 
     UNIQUE ("app", "category")

@@ -16,6 +16,24 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+
+  # Image applying migrations to the database.
+  migrations:
+    image: backlind-app/migrations:latest
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: migrations.Dockerfile
+    environment:
+      POSTGRES_HOST: postgres
+      API_POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   # SQL database.
   postgres:
