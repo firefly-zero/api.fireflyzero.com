@@ -2,14 +2,30 @@
 -- +goose StatementBegin
 
 CREATE TABLE products (
+    -- The product ID in Stripe.
     "id"                varchar(80)     NOT NULL UNIQUE         CHECK ("id" <> ''),
+    -- Human-readable (but not visible in UI) unique ID of the product.
+    --
+    -- Used to detect `donations` and to reference products in bundles.
     "slug"              varchar(32)     NOT NULL UNIQUE         CHECK ("slug" <> ''),
+    -- How many units of the product are available in stock.
+    --
+    -- If zero, the product is marked as "out of stock" and cannot be purchased.
     "stock"             integer         NOT NULL DEFAULT 10000  CHECK ("stock" >= 0),
+    -- If true, the item cannot be purchased on its own but can be part of a bundle.
     "hidden"            boolean         NOT NULL DEFAULT false,
+    -- Short message to display as a badge next to the item in the UI.
+    --
+    -- Usually something like "limited edition" or "early bird".
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
+    -- FontAwesome icon to display with the badge.
     "badge_icon"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_icon" <> ''),
-    "short"             varchar(512)    NOT NULL                CHECK ("short" <> ''),
+    -- List of product slugs of items in a bundle.
+    --
+    -- A single slug can appear several times.
+    -- The products will be shown in the order as they are defined in the list.
     "products"          varchar(32)[]   NOT NULL DEFAULT '{}',
+    -- Product position in the list of products.
     "position"          smallint        NOT NULL DEFAULT 1000   CHECK ("position" > 0),
 
     "created_at"        timestamptz     NOT NULL DEFAULT now(),
