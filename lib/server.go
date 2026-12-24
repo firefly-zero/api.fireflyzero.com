@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shop"
@@ -26,6 +27,7 @@ type Server struct {
 	Stripe  *stripe.Client
 	Cache   Cache
 	Devices installer.Devices
+	Queries *db.Queries
 }
 
 func wrap(s Server, h josh.Handler) http.HandlerFunc {
@@ -36,7 +38,15 @@ func wrap(s Server, h josh.Handler) http.HandlerFunc {
 
 func wrapNoAuth(s Server, h josh.Handler) http.HandlerFunc {
 	h = withHeaders(h)
-	h = middlewares.With5(s.Config, s.Clock, s.Stripe, s.Cache, s.Devices, h)
+	h = middlewares.With6(
+		s.Config,
+		s.Clock,
+		s.Stripe,
+		s.Cache,
+		s.Devices,
+		s.Queries,
+		h,
+	)
 	// Register Sentry before Recover because it re-raises panics.
 	if s.Config.SentryDSN != "" {
 		h = Sentry(h)

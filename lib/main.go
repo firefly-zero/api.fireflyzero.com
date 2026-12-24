@@ -9,9 +9,11 @@ import (
 	"os/signal"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/installer"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/getsentry/sentry-go"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jellydator/ttlcache/v3"
 	"github.com/rs/cors"
 	"github.com/stripe/stripe-go/v84"
@@ -24,6 +26,7 @@ func Run() error {
 		return fmt.Errorf("read config: %v", err)
 	}
 
+	// Setup logging.
 	if config.SentryDSN != "" {
 		err = sentry.Init(sentry.ClientOptions{
 			Dsn:              config.SentryDSN,
@@ -39,6 +42,18 @@ func Run() error {
 	logHandler := NewLogHandler(config)
 	logger := slog.New(logHandler)
 
+	// Setup DB connection.
+	pgxConf, err := pgxpool.ParseConfig(config.PostgresURL)
+	if err != nil {
+		return fmt.Errorf("parse PostgreSQL URL: %v", err)
+	}
+	dbpool, err := pgxpool.NewWithConfig(context.Background(), pgxConf)
+	if err != nil {
+		return fmt.Errorf("create connection pool: %v", err)
+	}
+	defer dbpool.Close()
+	queries := db.New(dbpool)
+
 	cache := ttlcache.New(
 		ttlcache.WithCapacity[string, any](10_000),
 		ttlcache.WithTTL[string, any](10*time.Minute),
@@ -50,6 +65,7 @@ func Run() error {
 		config,
 		logger,
 		cache,
+		queries,
 	)
 
 	// Graceful shutdown.
@@ -73,6 +89,7 @@ func setup(
 	config shared.Config,
 	logger *slog.Logger,
 	cache Cache,
+	queries *db.Queries,
 ) *http.Server {
 	if config.Debug {
 		logger.Warn("running in debug mode!")
@@ -85,6 +102,7 @@ func setup(
 		Stripe:  stripe.NewClient(config.StripeKey),
 		Cache:   cache,
 		Devices: installer.NewDevices(),
+		Queries: queries,
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)
