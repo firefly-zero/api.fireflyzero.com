@@ -24,6 +24,24 @@ type Publisher struct {
 	UpdatedAt  time.Time         `json:"updated_at"`
 }
 
+func GetPublisher(r josh.Req) josh.Resp {
+	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
+
+	email := jwt.Email
+	publisher, err := queries.GetPublisherByEmail(r.Context(), string(email))
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return josh.NotFound(josh.Error{
+				Detail: "you haven't registered a publisher yet",
+				Code:   "publisher-404",
+			})
+		}
+		return shared.ServerErrorR(r, "failed to fetch publisher", err)
+	}
+	return josh.Ok(formatPublisher(publisher))
+}
+
 func AddPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
