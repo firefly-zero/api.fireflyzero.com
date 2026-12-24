@@ -1,3 +1,8 @@
+FROM sqlc/sqlc:latest AS sqlc
+WORKDIR /app
+COPY . .
+RUN ["/workspace/sqlc", "generate", "--no-remote"]
+
 FROM golang:1.27.5-alpine3.25 AS build
 WORKDIR /app
 COPY . .

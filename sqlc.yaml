@@ -1,0 +1,22 @@
+version: "2"
+sql:
+  - engine: postgresql
+    queries: queries/
+    schema: migrations/
+    strict_function_checks: true
+    strict_order_by: true
+    database:
+      uri: ${API_POSTGRES_URL}
+    # Required to be able to run "sqlc generate" without DB running.
+    # In particular, from Dockerfile.
+    analyzer:
+      database: false
+    gen:
+      go:
+        package: db
+        out: lib/db
+        sql_package: pgx/v5
+        emit_sql_as_comment: true
+        emit_pointers_for_null_types: true
+        # omit_unused_structs: true
+        # query_parameter_limit: 2

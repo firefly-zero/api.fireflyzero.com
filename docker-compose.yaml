@@ -8,5 +8,25 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
+    environment:
+      POSTGRES_HOST: postgres
+      API_POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
       - 0.0.0.0:${API_PORT}:${API_PORT}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # SQL database.
+  postgres:
+    image: postgres:19.0-alpine3.25
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${POSTGRES_PORT}:5432
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 1s
+      timeout: 2s
+      retries: 5

@@ -18,9 +18,6 @@ tasks:
   install:gofumpt:
     status:
       - which gofumpt
-    preconditions:
-      - sh: which go
-        msg: "please, install go"
     cmds:
       # https://github.com/mvdan/gofumpt
       - go install mvdan.cc/gofumpt@latest
@@ -34,7 +31,13 @@ tasks:
         curl -sSfL
         https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh
         | sh -s -- -b ./bin v2.12.2
+  install:sqlc:
+    status:
+      - which sqlc
+    cmds:
+      - go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
 
+  # Docker.
   docker:build:
     desc: build dev docker image
     aliases: [build]
@@ -54,7 +57,19 @@ tasks:
     cmds:
       - "{{.COMPOSE}} down {{.CLI_ARGS}}"
 
-  # Go commands
+  # Database management.
+  sqlc:
+    desc: run an sqlc (SQL queries generator) subcommand
+    cmds:
+      - task: install:sqlc
+      - sqlc {{.CLI_ARGS}}
+  sqlc:generate:
+    desc: generate Go binding for SQL queries
+    cmds:
+      - task: install:sqlc
+      - sqlc generate
+
+  # Management CLI commands.
   serve:
     desc: run the dev server
     cmds:
@@ -67,7 +82,6 @@ tasks:
     desc: list unfulfilled orders
     cmds:
       - go run ./bin/orders
-
   token:
     desc: generate a new auth token
     cmds:
@@ -75,6 +89,8 @@ tasks:
         curl -H "Content-Type: application/json"
         http://localhost:$API_PORT/dev/token?email=mail@orsinium.dev
         | cut -d'"' -f 16
+
+  # Linters, formatters, tests, etc.
   format:
     desc: run all code formatters
     cmds:
