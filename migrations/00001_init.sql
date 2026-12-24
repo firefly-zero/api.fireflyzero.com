@@ -1,6 +1,13 @@
 -- +goose Up
 -- +goose StatementBegin
 
+CREATE TYPE visibility AS ENUM (
+    'blocked',  -- Removed by moderator. Only moderators can make it visible again.
+    'hidden',   -- Not show in the catalog at all.
+    'unlisted', -- Can only be viewed in catalog using a direct link.
+    'public'    -- Can be viewed by anyone.
+);
+
 CREATE TABLE products (
     -- The product ID in Stripe.
     "id"                varchar(80)     NOT NULL UNIQUE         CHECK ("id" <> ''),
@@ -38,6 +45,7 @@ CREATE TABLE publishers (
 
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
+    "visibility"        visibility      NOT NULL DEFAULT 'public',
 
     "links"             jsonb           NOT NULL DEFAULT '{}',
     "about"             text            NULL DEFAULT NULL       CHECK ("about" <> ''),
@@ -63,12 +71,14 @@ CREATE TABLE apps (
     "author"            varchar(16)     NOT NULL REFERENCES publishers(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "desc"              text            NOT NULL                CHECK ("desc" <> ''),
+    "visibility"        visibility      NOT NULL DEFAULT 'public',
 
     "coauthor"          varchar(16)     NULL DEFAULT NULL REFERENCES publishers(id) ON DELETE SET NULL,
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
     "badge_icon"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_icon" <> ''),
     "download"          varchar(512)    NULL DEFAULT NULL       CHECK ("download" <> ''),
     "icon"              varchar(32)     NULL DEFAULT NULL       CHECK ("icon" <> ''),
+    "warning"           varchar(140)    NULL DEFAULT NULL       CHECK ("warning" <> ''),
     "links"             jsonb           NOT NULL DEFAULT '{}',
 
     "created_at"        timestamptz     NOT NULL DEFAULT now(),
