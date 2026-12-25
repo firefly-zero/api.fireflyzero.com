@@ -16,12 +16,6 @@ func Get(name string) ObjectType {
 
 func add(name, suffix string, v Validator) {
 	data := wrapData(name, suffix, v)
-	if suffix == "_add" || (name == "me" && suffix == "_patch") {
-		data = O(
-			P("type", Const(name)),
-			P("attributes", v),
-		)
-	}
 	registry[name+suffix] = O(P("data", data))
 	if suffix == "" {
 		plural := name + suffix + "s"
@@ -39,7 +33,7 @@ func wrapData(name, suffix string, v Validator) Validator {
 		P("type", Const(name)),
 		P("attributes", v),
 	)
-	if suffix == "_add" || (name == "me" && suffix == "_patch") {
+	if suffix == "_add" && name != "publisher" && name != "app" {
 		data = O(
 			P("type", Const(name)),
 			P("attributes", v),
