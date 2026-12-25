@@ -3,13 +3,14 @@ package lib_test
 import (
 	"testing"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/apitest"
 	"github.com/matryer/is"
 )
 
 func TestHealthz(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
-	c := NewTestClient(t)
+	c := apitest.NewClient(t)
 
 	{
 		r := c.DoAnon("GET", "/healthz/ready", "")

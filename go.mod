@@ -16,7 +16,6 @@ require (
 	github.com/matryer/is v1.4.1
 	github.com/orsinium-labs/configenv v1.1.0
 	github.com/orsinium-labs/josh v1.10.0
-	github.com/orsinium-labs/jsony v1.2.0
 	github.com/orsinium-labs/postcard v1.0.0
 	github.com/orsinium-labs/valdo v1.3.1
 	github.com/pressly/goose/v3 v3.30.2
@@ -30,6 +29,7 @@ require (
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/mfridman/interpolate v0.2.0 // indirect
+	github.com/orsinium-labs/jsony v1.2.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
