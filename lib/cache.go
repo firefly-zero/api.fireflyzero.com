@@ -20,7 +20,10 @@ func withCache(ttl time.Duration, h josh.Handler) josh.Handler {
 		cache := josh.Must(josh.GetSingleton[Cache](r))
 
 		josh.SetHeader(r, headers.CacheControl, cacheControl)
-		key := r.URL.Path
+		key := r.Pattern
+		if key == "" {
+			key = r.URL.Path
+		}
 		cached := cache.Get(key)
 		if cached != nil && !cached.IsExpired() {
 			return josh.Ok(cached.Value())
