@@ -3,7 +3,7 @@ SELECT * FROM apps
 WHERE moderation = 'approved' AND visibility = 'public';
 
 -- name: ListPublisherApps :many
-SELECT * FROM apps WHERE author = $1;
+SELECT * FROM apps WHERE author = $1 OR coauthor = $1;
 
 -- name: GetApp :one
 SELECT * FROM apps WHERE id = $1;
