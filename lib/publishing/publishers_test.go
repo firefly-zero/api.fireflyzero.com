@@ -12,6 +12,18 @@ func TestListPublishers_Empty(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	r := c.DoAnon("GET", "/publishers", "")
-	apitest.EqBody(is, r, `{"data": []}`)
+	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
+}
+
+func TestGetPublisher_NotFound(t *testing.T) {
+	t.Parallel()
+	is := is.New(t)
+	c := apitest.NewClient(t)
+	r := c.DoAnon("GET", "/publisher/whatever", "")
+	is.Equal(r.StatusCode, 404)
+	c.EqBody(r, `{"errors": [{
+		"detail": ANY,
+		"code": "publisher-404"
+	}]}`)
 }

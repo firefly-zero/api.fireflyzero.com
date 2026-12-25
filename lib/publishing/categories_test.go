@@ -12,6 +12,6 @@ func TestListCategories_Empty(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	r := c.DoAnon("GET", "/categories", "")
-	apitest.EqBody(is, r, `{"data": []}`)
+	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 }

@@ -7,41 +7,25 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/go-cmp/cmp"
-	"github.com/matryer/is"
 	"github.com/orsinium-labs/josh"
+	"github.com/orsinium-labs/testo"
 )
 
 // Assert that the response body is equal to the expected JSON.
-func EqBody(is *is.I, r *http.Response, exp string) any {
-	is.Helper()
+func (c *TestClient) EqBody(r *http.Response, exp string) any {
+	c.is.Helper()
 	var got any
 	err := json.NewDecoder(r.Body).Decode(&got)
-	is.NoErr(err)
-	EqObject(is, got, exp)
+	c.is.NoErr(err)
+	c.EqObject(got, exp)
 	return got
 }
 
 // Assert that the given object (of any type) is equal to the expected JSON.
-func EqObject(is *is.I, got any, exp string) {
-	is.Helper()
-	var want any
-	exp = strings.ReplaceAll(exp, "ANY", `"ANY"`)
-	err := json.Unmarshal([]byte(exp), &want)
-	is.NoErr(err)
-
-	diff := cmp.Diff(
-		want, got,
-		// If the expected value is -1, allow any actual value.
-		// It is used to discard IDs and dates from the input.
-		cmp.FilterValues(func(a, b any) bool {
-			return a == "ANY" || b == "ANY"
-		}, cmp.Ignore()),
-	)
-	if diff != "" {
-		fmt.Println(diff)
-		is.Fail()
-	}
+func (c *TestClient) EqObject(got any, exp string) {
+	c.is.Helper()
+	exp = strings.ReplaceAll(exp, "ANY", `any`)
+	testo.Assert(c.t, got, exp)
 }
 
 // Ectract a Resource object from JSON:API response body.

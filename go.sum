@@ -21,8 +21,8 @@ github.com/jackc/pgpassfile v1.0.0 h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsI
 github.com/jackc/pgpassfile v1.0.0/go.mod h1:CEx0iS5ambNFdcRtxPj5JhEz+xB6uRky5eyVu/W2HEg=
 github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=
 github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761/go.mod h1:5TJZWKEWniPve33vlWYSoGYefn3gLQRzjfDlhSJ9ZKM=
-github.com/jackc/pgx/v5 v5.13.0 h1:Hl08k64maU0nrRyVUEbwCnK6/gT0EhMrtAqBHz9/gA4=
-github.com/jackc/pgx/v5 v5.13.0/go.mod h1:u2Fi6no03HCSBYE+ZVdLxbwdu3xyi2vU+K/YNJioSds=
+github.com/jackc/pgx/v5 v5.14.0 h1:lUBykEtjruICdHLlCsSaoOwFXAlfEwW8uFVt4Dx2fCs=
+github.com/jackc/pgx/v5 v5.14.0/go.mod h1:qiaVQ70oHE0/CapxyxP581O/3zeQQt46TktA7LId0mk=
 github.com/jackc/puddle/v2 v2.2.4 h1:N6Mz6EGB9DL0bz3OEfxJ7eoOpjRHnnjpOh+G8kbLoG8=
 github.com/jackc/puddle/v2 v2.2.4/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/jellydator/ttlcache/v3 v3.4.1 h1:bOdXmXiycyK6E6Qjyuj5vl+/vU3SCOoDs8a86NbHjAQ=
@@ -47,6 +47,8 @@ github.com/orsinium-labs/jsony v1.2.0 h1:5zfzAblEqE8bK3Dw62dCc5rjXzgNkx3467LqNre
 github.com/orsinium-labs/jsony v1.2.0/go.mod h1:QWdjM0+NmiPsj6bxGZFpo2xaZMtDqh9rc5qSVGqwQaE=
 github.com/orsinium-labs/postcard v1.0.0 h1:xOXYIimcngj29PRr+gFpi6T6tOr+N16eSNGDqmms7hw=
 github.com/orsinium-labs/postcard v1.0.0/go.mod h1:MOaA6/HGJ2Kx7M+sfbHGUafnGRKfU4umOLFQHllBVD0=
+github.com/orsinium-labs/testo v1.0.1 h1:l59FNwovllmDDUYyzBamWZTifhdtTWay5MkK7x4uvE0=
+github.com/orsinium-labs/testo v1.0.1/go.mod h1:eHeAIj3CpJTT552Jgek8CIPbACQWhBuZrNve9uAmtiU=
 github.com/orsinium-labs/valdo v1.3.1 h1:7HQjKyT6hB4RRQ/8DkRVHMS8Ndi3mOuGvtmWBl4VGrE=
 github.com/orsinium-labs/valdo v1.3.1/go.mod h1:paR49LayQ8uYXtZitgrGxRapuGB4l+N4ZmdCqMSjhXs=
 github.com/pingcap/errors v0.11.4 h1:lFuQV/oaUMGcD2tqt+01ROSmJs75VG1ToEOkZIZ4nE4=
