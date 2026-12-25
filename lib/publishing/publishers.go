@@ -31,6 +31,27 @@ type Publisher struct {
 	UpdatedAt  time.Time         `json:"updated_at"`
 }
 
+func WithMe(h josh.Handler) josh.Handler {
+	return func(r josh.Req) josh.Resp {
+		jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
+		queries := josh.Must(josh.GetSingleton[*db.Queries](r))
+
+		email := jwt.Email
+		publisher, err := queries.GetPublisherByEmail(r.Context(), string(email))
+		if err != nil {
+			if err == pgx.ErrNoRows {
+				return josh.NotFound(josh.Error{
+					Detail: "you haven't registered a publisher yet",
+					Code:   "publisher-404",
+				})
+			}
+			return shared.ServerErrorR(r, "failed to fetch publisher", err)
+		}
+		r = josh.Must(josh.WithSingleton(r, publisher))
+		return h(r)
+	}
+}
+
 // GET /publishers
 //
 // Get basic info for all public approved publishers.
@@ -52,20 +73,7 @@ func ListPublishers(r josh.Req) josh.Resp {
 //
 // Get all info about publisher of the current user (even if hidden or blocked).
 func GetMyPublisher(r josh.Req) josh.Resp {
-	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
-	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
-
-	email := jwt.Email
-	publisher, err := queries.GetPublisherByEmail(r.Context(), string(email))
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			return josh.NotFound(josh.Error{
-				Detail: "you haven't registered a publisher yet",
-				Code:   "publisher-404",
-			})
-		}
-		return shared.ServerErrorR(r, "failed to fetch publisher", err)
-	}
+	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
 	return josh.Ok(formatPublisher(publisher))
 }
 

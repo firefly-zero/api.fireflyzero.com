@@ -80,10 +80,11 @@ func (s Server) getRouter() josh.Router {
 		"/categories":     {GET: wrapNoAuth(s, withCache(time.Hour, publishing.ListCategories))},
 		"/publishers":     {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.ListPublishers))},
 		"/apps":           {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.ListApps))},
+		"/publisher/apps": {GET: wrapNoAuth(s, publishing.WithMe(publishing.ListMyApps))},
 		"/publisher/{id}": {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.GetPublisher))},
 		"/publisher": {
-			GET:  wrap(s, shop.WithCustomer(publishing.GetMyPublisher)),
-			POST: wrap(s, shop.WithCustomer(publishing.AddPublisher)),
+			GET:  wrap(s, publishing.WithMe(publishing.GetMyPublisher)),
+			POST: wrap(s, publishing.AddPublisher),
 		},
 
 		// Installer.
