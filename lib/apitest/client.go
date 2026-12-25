@@ -15,6 +15,7 @@ import (
 	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/jackc/pgx/v5"
+	"github.com/jellydator/ttlcache/v3"
 	"github.com/matryer/is"
 	"github.com/orsinium-labs/josh"
 	"github.com/stripe/stripe-go/v84"
@@ -66,6 +67,7 @@ func NewClient(t *testing.T) TestClient {
 		Clock:   clock.Now,
 		Stripe:  stripe.NewClient(os.Getenv("API_STRIPE_KEY")),
 		Queries: queries,
+		Cache:   ttlcache.New[string, any](),
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)
