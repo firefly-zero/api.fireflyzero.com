@@ -2,6 +2,7 @@ package publishing
 
 import (
 	"encoding/json/v2"
+	"regexp"
 	"strings"
 	"time"
 
@@ -11,6 +12,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/orsinium-labs/josh"
 )
+
+var rexAuthorID = regexp.MustCompile(`^[a-z0-9-]{1,16}`)
 
 type ShortPublisher struct {
 	Name     string  `json:"name"`
@@ -58,6 +61,37 @@ func GetMyPublisher(r josh.Req) josh.Resp {
 		return shared.ServerErrorR(r, "failed to fetch publisher", err)
 	}
 	return josh.Ok(formatPublisher(publisher))
+}
+
+func GetPublisher(r josh.Req) josh.Resp {
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
+
+	id := r.PathValue("id")
+	if !rexAuthorID.MatchString(id) {
+		return josh.BadRequest(josh.Error{
+			Detail: "invalid publisher ID",
+			Source: josh.SourceParameter("id"),
+			Code:   "bad-id",
+		})
+	}
+
+	p, err := queries.GetPublisher(r.Context(), id)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return josh.NotFound(josh.Error{
+				Detail: "publisher not found",
+				Code:   "publisher-404",
+			})
+		}
+		return shared.ServerErrorR(r, "failed to fetch publisher", err)
+	}
+	if p.Moderation != db.ModerationApproved || p.Visibility == db.VisibilityHidden {
+		return josh.NotFound(josh.Error{
+			Detail: "publisher not found",
+			Code:   "publisher-404",
+		})
+	}
+	return josh.Ok(formatPublisher(p))
 }
 
 func AddPublisher(r josh.Req) josh.Resp {
