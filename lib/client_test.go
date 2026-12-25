@@ -16,8 +16,10 @@ import (
 	"time"
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/google/go-cmp/cmp"
+	"github.com/jackc/pgx/v5"
 	"github.com/lmittmann/tint"
 	"github.com/matryer/is"
 	"github.com/orsinium-labs/josh"
@@ -52,11 +54,20 @@ type TestClient struct {
 	t        *testing.T
 	Validate bool
 	clock    *TestClock
+	queries  *db.Queries
 }
 
 func NewTestClient(t *testing.T) TestClient {
 	t.Helper()
 	is := is.New(t)
+
+	conn0, err := pgx.Connect(t.Context(), os.Getenv("API_POSTGRES_URL"))
+	is.NoErr(err)
+	tx, err := conn0.BeginTx(t.Context(), pgx.TxOptions{})
+	conn := NewBlockingDB(tx)
+	is.NoErr(err)
+	queries := db.New(conn)
+
 	logger := slog.New(newTestLogHandler(t))
 	clock := &TestClock{}
 	server := lib.Server{
@@ -67,8 +78,9 @@ func NewTestClient(t *testing.T) TestClient {
 			Debug:      true,
 			Color:      "blue",
 		},
-		Clock:  clock.Now,
-		Stripe: stripe.NewClient(os.Getenv("API_STRIPE_KEY")),
+		Clock:   clock.Now,
+		Stripe:  stripe.NewClient(os.Getenv("API_STRIPE_KEY")),
+		Queries: queries,
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)
@@ -78,8 +90,15 @@ func NewTestClient(t *testing.T) TestClient {
 		t:        t,
 		Validate: true,
 		clock:    clock,
+		queries:  queries,
 	}
-	t.Cleanup(client.server.Close)
+	t.Cleanup(func() {
+		conn.Map(func(db.DBTX) {
+			ctx := context.Background()
+			is.NoErr(tx.Rollback(ctx))
+		})
+		client.server.Close()
+	})
 	return client
 }
 
