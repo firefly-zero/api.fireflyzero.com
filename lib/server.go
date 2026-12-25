@@ -77,6 +77,7 @@ func (s Server) getRouter() josh.Router {
 		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
 
 		// Publishing.
+		"/categories": {GET: wrapNoAuth(s, publishing.ListCategories)},
 		"/publisher": {
 			GET:  wrap(s, shop.WithCustomer(publishing.GetPublisher)),
 			POST: wrap(s, shop.WithCustomer(publishing.AddPublisher)),

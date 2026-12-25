@@ -106,7 +106,8 @@ func formatPublisher(p db.Publisher) josh.Data[Publisher] {
 	var links map[string]string
 	_ = json.Unmarshal(p.Links, &links)
 	return josh.Data[Publisher]{
-		ID: p.ID,
+		ID:   p.ID,
+		Type: "publisher",
 		Attributes: Publisher{
 			Name:       p.Name,
 			Links:      links,
