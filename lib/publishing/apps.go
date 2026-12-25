@@ -2,13 +2,18 @@ package publishing
 
 import (
 	"encoding/json/v2"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
+	"github.com/firefly-zero/api.fireflyzero.com/lib/schemas"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
 	"github.com/jackc/pgx/v5"
 	"github.com/orsinium-labs/josh"
 )
+
+var rexAppID = regexp.MustCompile(`^[a-z0-9-]{1,16}.[a-z0-9-]{1,16}`)
 
 type ShortApp struct {
 	Name      string    `json:"name"`
@@ -101,6 +106,76 @@ func GetApp(r josh.Req) josh.Resp {
 		})
 	}
 	return josh.Ok(formatApp(p))
+}
+
+// POST /publisher/app
+//
+// Resgister a new app.
+func AddApp(r josh.Req) josh.Resp {
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
+	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
+
+	body, err := schemas.ReadBody[App](r, "app", "_add")
+	if err != nil {
+		return josh.BadRequest(josh.Error{Detail: err.Error()})
+	}
+	attrs := body.Attributes
+
+	// Additional validation.
+	if publisher.Moderation != db.ModerationApproved {
+		return josh.NotFound(josh.Error{
+			Detail: "your account is not approved, cannot register apps",
+			Code:   "publisher-blocked",
+		})
+	}
+	if !rexAppID.MatchString(body.ID) {
+		return josh.BadRequest(josh.Error{
+			Detail: "invalid publisher ID",
+			Source: josh.SourcePointer("/data/id"),
+			Code:   "bad-id",
+		})
+	}
+	if !strings.HasPrefix(body.ID, publisher.ID+".") {
+		return josh.BadRequest(josh.Error{
+			Detail: "app ID must tart with `" + publisher.ID + ".`",
+			Source: josh.SourcePointer("/data/id"),
+			Code:   "bad-id",
+		})
+	}
+	_, err = queries.GetApp(r.Context(), body.ID)
+	if err != pgx.ErrNoRows {
+		if err != nil {
+			return shared.ServerErrorR(r, "failed to check email availability", err)
+		}
+		return josh.BadRequest(josh.Error{
+			Detail: "you've already registered an app with this ID",
+			Source: josh.SourcePointer("/data/id"),
+			Code:   "bad-id",
+		})
+	}
+	links, err := json.Marshal(attrs.Links)
+	if err != nil {
+		return shared.ServerErrorR(r, "failed to save links", err)
+	}
+
+	// Save the user in the DB.
+	params := db.AddAppParams{
+		ID:         body.ID,
+		Name:       attrs.Name,
+		Links:      links,
+		Short:      attrs.Short,
+		Desc:       attrs.Desc,
+		Players:    int16(attrs.Players),
+		Visibility: attrs.Visibility,
+		Coauthor:   attrs.Coauthor,
+		Download:   attrs.Download,
+		Icon:       attrs.Icon,
+	}
+	app, err := queries.AddApp(r.Context(), params)
+	if err != nil {
+		return shared.ServerErrorR(r, "failed to create app", err)
+	}
+	return josh.Ok(formatApp(app))
 }
 
 func formatShortApp(app db.App) josh.Data[ShortApp] {

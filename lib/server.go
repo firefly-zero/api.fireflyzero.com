@@ -76,13 +76,16 @@ func (s Server) getRouter() josh.Router {
 		"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
 		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
 
-		// Publishing.
+		// Publishing: anonymous endpoints.
 		"/categories":     {GET: wrapNoAuth(s, withCache(time.Hour, publishing.ListCategories))},
 		"/publishers":     {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.ListPublishers))},
 		"/apps":           {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.ListApps))},
 		"/app/{app}":      {GET: wrapNoAuth(s, publishing.GetApp)},
 		"/publisher/{id}": {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.GetPublisher))},
+
+		// Publishing: management endpoints.
 		"/publisher/apps": {GET: wrap(s, publishing.WithMe(publishing.ListMyApps))},
+		"/publisher/app":  {POST: wrap(s, publishing.WithMe(publishing.AddApp))},
 		"/publisher": {
 			GET:  wrap(s, publishing.WithMe(publishing.GetMyPublisher)),
 			POST: wrap(s, publishing.AddPublisher),

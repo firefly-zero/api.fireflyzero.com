@@ -126,6 +126,13 @@ func AddPublisher(r josh.Req) josh.Resp {
 	attrs := body.Attributes
 
 	// Additional validation.
+	if !rexAuthorID.MatchString(body.ID) {
+		return josh.BadRequest(josh.Error{
+			Detail: "invalid publisher ID",
+			Source: josh.SourcePointer("/data/id"),
+			Code:   "bad-id",
+		})
+	}
 	if reservedUsername(body.ID) {
 		return josh.BadRequest(josh.Error{
 			Detail: "ID is reserved and cannot be used",
@@ -168,7 +175,7 @@ func AddPublisher(r josh.Req) josh.Resp {
 	}
 	publisher, err := queries.AddPublisher(r.Context(), params)
 	if err != nil {
-		return shared.ServerErrorR(r, "failed to create user", err)
+		return shared.ServerErrorR(r, "failed to create publisher", err)
 	}
 
 	return josh.Created(formatPublisher(publisher))
