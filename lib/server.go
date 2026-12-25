@@ -78,6 +78,7 @@ func (s Server) getRouter() josh.Router {
 
 		// Publishing.
 		"/categories": {GET: wrapNoAuth(s, withCache(time.Hour, publishing.ListCategories))},
+		"/publishers": {GET: wrapNoAuth(s, withCache(10*time.Minute, publishing.ListPublishers))},
 		"/publisher": {
 			GET:  wrap(s, shop.WithCustomer(publishing.GetPublisher)),
 			POST: wrap(s, shop.WithCustomer(publishing.AddPublisher)),

@@ -24,6 +24,20 @@ type Publisher struct {
 	UpdatedAt  time.Time         `json:"updated_at"`
 }
 
+func ListPublishers(r josh.Req) josh.Resp {
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
+
+	pubs, err := queries.ListPublishers(r.Context())
+	if err != nil {
+		return shared.ServerErrorR(r, "failed to fetch publishers", err)
+	}
+	resps := make([]josh.Data[Publisher], len(pubs))
+	for i, p := range pubs {
+		resps[i] = formatPublisher(p)
+	}
+	return josh.Ok(resps)
+}
+
 func GetPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
