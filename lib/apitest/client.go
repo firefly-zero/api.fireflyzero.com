@@ -56,18 +56,20 @@ func NewClient(t *testing.T) TestClient {
 
 	logger := slog.New(newTestLogHandler(t))
 	clock := &TestClock{}
+	config := shared.Config{
+		AuthSecret: "TEST_SECRET",
+		BuildTime:  "2023-12-31",
+		Debug:      true,
+		Color:      "blue",
+	}
 	server := lib.Server{
-		Logger: logger,
-		Config: shared.Config{
-			AuthSecret: "TEST_SECRET",
-			BuildTime:  "2023-12-31",
-			Debug:      true,
-			Color:      "blue",
-		},
+		Logger:  logger,
+		Config:  config,
 		Clock:   clock.Now,
 		Stripe:  stripe.NewClient(os.Getenv("API_STRIPE_KEY")),
 		Queries: queries,
 		Cache:   ttlcache.New[string, any](),
+		KeyFunc: shared.NewKeyFunc(context.Background(), config),
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)

@@ -27,3 +27,16 @@ func TestGetApp_NotFound(t *testing.T) {
 		"code": "app-404"
 	}]}`)
 }
+
+func TestListMyApps_NoPublisher(t *testing.T) {
+	t.Parallel()
+	is := is.New(t)
+	c := apitest.NewClient(t)
+	u := c.User("aragorn@example.com")
+	r := u.DoUser("GET", "/publisher/apps", "")
+	is.Equal(r.StatusCode, 404)
+	c.EqBody(r, `{"errors": [{
+		"detail": ANY,
+		"code": "publisher-404"
+	}]}`)
+}
