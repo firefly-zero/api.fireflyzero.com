@@ -23,7 +23,7 @@ func TestGetPublisher_NotFound(t *testing.T) {
 	r := c.DoAnon("GET", "/publisher/whatever", "")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
-		"detail": ANY,
+		"detail": string,
 		"code": "publisher-404"
 	}]}`)
 }

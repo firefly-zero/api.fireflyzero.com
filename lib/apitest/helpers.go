@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"github.com/orsinium-labs/josh"
 	"github.com/orsinium-labs/testo"
@@ -24,7 +23,6 @@ func (c *TestClient) EqBody(r *http.Response, exp string) any {
 // Assert that the given object (of any type) is equal to the expected JSON.
 func (c *TestClient) EqObject(got any, exp string) {
 	c.is.Helper()
-	exp = strings.ReplaceAll(exp, "ANY", `any`)
 	testo.Assert(c.t, got, exp)
 }
 

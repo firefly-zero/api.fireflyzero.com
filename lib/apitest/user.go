@@ -72,14 +72,14 @@ func (u *TestUser) Register() {
 		}
 	}}`
 	r := u.DoUser("POST", "/users/me", reqBody)
-	c.EqBody(r, `{"data": ANY}`)
+	c.EqBody(r, `{"data": string}`)
 	c.is.Equal(r.StatusCode, 201)
 }
 
 func (u *TestUser) GetMe() map[string]any {
 	c := u.client
 	r := u.DoUser("GET", "/users/me", ``)
-	body := c.EqBody(r, `{"data": ANY}`)
+	body := c.EqBody(r, `{"data": string}`)
 	c.is.Equal(r.StatusCode, 200)
 	return GetResource(body)
 }

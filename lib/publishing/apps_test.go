@@ -23,7 +23,7 @@ func TestGetApp_NotFound(t *testing.T) {
 	r := c.DoAnon("GET", "/app/whoever.whatever", "")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
-		"detail": ANY,
+		"detail": any,
 		"code": "app-404"
 	}]}`)
 }
@@ -36,7 +36,7 @@ func TestListMyApps_NoPublisher(t *testing.T) {
 	r := u.DoUser("GET", "/publisher/apps", "")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
-		"detail": ANY,
+		"detail": string,
 		"code": "publisher-404"
 	}]}`)
 }
