@@ -1,5 +1,6 @@
 -- name: ListApps :many
-SELECT * FROM apps;
+SELECT * FROM apps
+WHERE moderation = 'approved' AND visibility = 'public';
 
 -- name: ListPublisherApps :many
 SELECT * FROM apps WHERE author = $1;

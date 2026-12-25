@@ -16,6 +16,9 @@ type Category struct {
 	AppCount int64   `json:"app_count"`
 }
 
+// GET /categories
+//
+// List all app categories.
 func ListCategories(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 

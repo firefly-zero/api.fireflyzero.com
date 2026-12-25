@@ -20,7 +20,7 @@ func Ready(w http.ResponseWriter, _ *http.Request) {
 
 // Used by k8s to check when the app has started.
 //
-// Similar to [ReadyHandler] but checked only when the app starts.
+// Similar to [Ready] but checked only when the app starts.
 func Start(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("OK"))

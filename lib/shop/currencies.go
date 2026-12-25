@@ -7,6 +7,9 @@ import (
 	"github.com/orsinium-labs/josh"
 )
 
+// GET /rates
+//
+// Get the current exchange rates for euro. Helps to estimate prices in the user's currency.
 func GetExchangeRates(r josh.Req) josh.Resp {
 	client := http.Client{}
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, "https://open.er-api.com/v6/latest/EUR", nil)

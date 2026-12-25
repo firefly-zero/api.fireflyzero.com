@@ -31,6 +31,9 @@ type Publisher struct {
 	UpdatedAt  time.Time         `json:"updated_at"`
 }
 
+// GET /publishers
+//
+// Get basic info for all public approved publishers.
 func ListPublishers(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
@@ -45,6 +48,9 @@ func ListPublishers(r josh.Req) josh.Resp {
 	return josh.Ok(resps)
 }
 
+// GET /publisher
+//
+// Get all info about publisher of the current user (even if hidden or blocked).
 func GetMyPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
@@ -63,6 +69,9 @@ func GetMyPublisher(r josh.Req) josh.Resp {
 	return josh.Ok(formatPublisher(publisher))
 }
 
+// GET /publisher/{id}
+//
+// Get all info for the given non-hidden approved publisher (author).
 func GetPublisher(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
@@ -94,6 +103,9 @@ func GetPublisher(r josh.Req) josh.Resp {
 	return josh.Ok(formatPublisher(p))
 }
 
+// POST /publisher
+//
+// Register publisher for the current user.
 func AddPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))

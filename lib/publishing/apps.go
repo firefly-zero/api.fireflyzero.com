@@ -16,6 +16,9 @@ type ShortApp struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// GET /apps
+//
+// List basic info for all public approved apps.
 func ListApps(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 

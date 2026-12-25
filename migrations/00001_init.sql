@@ -77,6 +77,9 @@ CREATE TABLE apps (
     "author"            varchar(16)     NOT NULL REFERENCES publishers(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "desc"              text            NOT NULL                CHECK ("desc" <> ''),
+
+    -- Binary mask for the number of supported players.
+    "players"           smallint        NOT NULL DEFAULT 1,
     "visibility"        visibility      NOT NULL DEFAULT 'public',
     "moderation"        moderation      NOT NULL DEFAULT 'pending',
 
