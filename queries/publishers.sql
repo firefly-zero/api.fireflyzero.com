@@ -1,5 +1,6 @@
 -- name: ListPublishers :many
-SELECT * FROM publishers;
+SELECT * FROM publishers
+WHERE moderation = 'approved' AND visibility = 'public';
 
 -- name: GetPublisher :one
 SELECT * FROM publishers WHERE id = $1;

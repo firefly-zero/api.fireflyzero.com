@@ -12,12 +12,16 @@ import (
 	"github.com/orsinium-labs/josh"
 )
 
+type ShortPublisher struct {
+	Name     string  `json:"name"`
+	Short    string  `json:"short"`
+	Pronouns *string `json:"pronouns"`
+}
+
 type Publisher struct {
-	Name       string            `json:"name"`
+	ShortPublisher
 	Links      map[string]string `json:"links"`
-	Short      string            `json:"short"`
 	About      *string           `json:"about"`
-	Pronouns   *string           `json:"pronouns"`
 	Visibility db.Visibility     `json:"visibility"`
 	Moderation db.Moderation     `json:"moderation"`
 	CreatedAt  time.Time         `json:"created_at"`
@@ -31,14 +35,14 @@ func ListPublishers(r josh.Req) josh.Resp {
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to fetch publishers", err)
 	}
-	resps := make([]josh.Data[Publisher], len(pubs))
+	resps := make([]josh.Data[ShortPublisher], len(pubs))
 	for i, p := range pubs {
-		resps[i] = formatPublisher(p)
+		resps[i] = formatShortPublisher(p)
 	}
 	return josh.Ok(resps)
 }
 
-func GetPublisher(r josh.Req) josh.Resp {
+func GetMyPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
@@ -114,6 +118,20 @@ func AddPublisher(r josh.Req) josh.Resp {
 	}
 
 	return josh.Created(formatPublisher(publisher))
+}
+
+func formatShortPublisher(p db.Publisher) josh.Data[ShortPublisher] {
+	var links map[string]string
+	_ = json.Unmarshal(p.Links, &links)
+	return josh.Data[ShortPublisher]{
+		ID:   p.ID,
+		Type: "publisher",
+		Attributes: ShortPublisher{
+			Name:     p.Name,
+			Short:    p.Short,
+			Pronouns: p.Pronouns,
+		},
+	}
 }
 
 func formatPublisher(p db.Publisher) josh.Data[Publisher] {
