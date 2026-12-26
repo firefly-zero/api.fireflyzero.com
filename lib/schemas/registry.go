@@ -28,6 +28,9 @@ func wrapData(name, suffix string, v Validator) Validator {
 	if name == "publisher" {
 		id = S(MinLen(1), MaxLen(16), Pattern(`^[a-z0-9-]+$`))
 	}
+	if name == "app" {
+		id = S(MinLen(1), MaxLen(33), Pattern(`^[a-z0-9-]{1,16}\.[a-z0-9-]{1,16}$`))
+	}
 	data := O(
 		P("id", id),
 		P("type", Const(name)),

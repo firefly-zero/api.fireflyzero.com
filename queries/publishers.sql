@@ -12,3 +12,6 @@ SELECT * FROM publishers WHERE email = $1;
 INSERT INTO publishers
 ("id", "email", "name", "links", "short", "about", "pronouns")
 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
+
+-- name: SetPublisherModeration :one
+UPDATE publishers SET moderation = $1 WHERE id = $2 RETURNING *;

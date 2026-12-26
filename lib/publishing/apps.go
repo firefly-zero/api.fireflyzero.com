@@ -13,7 +13,7 @@ import (
 	"github.com/orsinium-labs/josh"
 )
 
-var rexAppID = regexp.MustCompile(`^[a-z0-9-]{1,16}.[a-z0-9-]{1,16}`)
+var rexAppID = regexp.MustCompile(`^[a-z0-9-]{1,16}\.[a-z0-9-]{1,16}$`)
 
 type ShortApp struct {
 	Name      string    `json:"name"`
@@ -81,7 +81,7 @@ func GetApp(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 	id := r.PathValue("app")
-	if !rexAuthorID.MatchString(id) {
+	if !rexAppID.MatchString(id) {
 		return josh.BadRequest(josh.Error{
 			Detail: "invalid app ID",
 			Source: josh.SourceParameter("id"),
@@ -115,6 +115,13 @@ func AddApp(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
 
+	if publisher.Moderation != db.ModerationApproved {
+		return josh.Forbidden(josh.Error{
+			Detail: "your account is not approved, cannot register apps",
+			Code:   "publisher-blocked",
+		})
+	}
+
 	body, err := schemas.ReadBody[App](r, "app", "_add")
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
@@ -122,19 +129,6 @@ func AddApp(r josh.Req) josh.Resp {
 	attrs := body.Attributes
 
 	// Additional validation.
-	if publisher.Moderation != db.ModerationApproved {
-		return josh.NotFound(josh.Error{
-			Detail: "your account is not approved, cannot register apps",
-			Code:   "publisher-blocked",
-		})
-	}
-	if !rexAppID.MatchString(body.ID) {
-		return josh.BadRequest(josh.Error{
-			Detail: "invalid publisher ID",
-			Source: josh.SourcePointer("/data/id"),
-			Code:   "bad-id",
-		})
-	}
 	if !strings.HasPrefix(body.ID, publisher.ID+".") {
 		return josh.BadRequest(josh.Error{
 			Detail: "app ID must tart with `" + publisher.ID + ".`",
@@ -167,6 +161,7 @@ func AddApp(r josh.Req) josh.Resp {
 		Desc:       attrs.Desc,
 		Players:    int16(attrs.Players),
 		Visibility: attrs.Visibility,
+		Author:     publisher.ID,
 		Coauthor:   attrs.Coauthor,
 		Download:   attrs.Download,
 		Icon:       attrs.Icon,
@@ -175,7 +170,7 @@ func AddApp(r josh.Req) josh.Resp {
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to create app", err)
 	}
-	return josh.Ok(formatApp(app))
+	return josh.Created(formatApp(app))
 }
 
 func formatShortApp(app db.App) josh.Data[ShortApp] {

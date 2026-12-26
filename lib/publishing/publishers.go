@@ -13,7 +13,7 @@ import (
 	"github.com/orsinium-labs/josh"
 )
 
-var rexAuthorID = regexp.MustCompile(`^[a-z0-9-]{1,16}`)
+var rexAuthorID = regexp.MustCompile(`^[a-z0-9-]{1,16}$`)
 
 type ShortPublisher struct {
 	Name     string  `json:"name"`
@@ -126,13 +126,6 @@ func AddPublisher(r josh.Req) josh.Resp {
 	attrs := body.Attributes
 
 	// Additional validation.
-	if !rexAuthorID.MatchString(body.ID) {
-		return josh.BadRequest(josh.Error{
-			Detail: "invalid publisher ID",
-			Source: josh.SourcePointer("/data/id"),
-			Code:   "bad-id",
-		})
-	}
 	if reservedUsername(body.ID) {
 		return josh.BadRequest(josh.Error{
 			Detail: "ID is reserved and cannot be used",

@@ -40,7 +40,7 @@ type TestClient struct {
 	t        *testing.T
 	Validate bool
 	clock    *TestClock
-	queries  *db.Queries
+	Queries  *db.Queries
 }
 
 func NewClient(t *testing.T) TestClient {
@@ -79,7 +79,7 @@ func NewClient(t *testing.T) TestClient {
 		t:        t,
 		Validate: true,
 		clock:    clock,
-		queries:  queries,
+		Queries:  queries,
 	}
 	t.Cleanup(func() {
 		conn.Map(func(db.DBTX) {

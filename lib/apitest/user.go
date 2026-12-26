@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"strings"
+
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 )
 
 // Test client that can be used to send authenticated API requests.
@@ -83,4 +85,15 @@ func (u *TestUser) Register() {
 	r := u.Post("/publisher", reqBody)
 	c.EqBody(r, `{"data": any}`)
 	c.is.Equal(r.StatusCode, 201)
+}
+
+func (u *TestUser) Approve() {
+	c := u.client
+	name, _, _ := strings.Cut(u.email, "@")
+	params := db.SetPublisherModerationParams{
+		Moderation: db.ModerationApproved,
+		ID:         name,
+	}
+	_, err := u.client.Queries.SetPublisherModeration(c.t.Context(), params)
+	c.is.NoErr(err)
 }
