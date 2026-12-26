@@ -36,7 +36,7 @@ func wrapData(name, suffix string, v Validator) Validator {
 		P("type", Const(name)),
 		P("attributes", v),
 	)
-	if suffix == "_add" && name != "publisher" && name != "app" {
+	if suffix == "_add" {
 		data = O(
 			P("type", Const(name)),
 			P("attributes", v),

@@ -29,6 +29,10 @@ func (u *TestUser) Post(path string, body string) *http.Response {
 	return u.Do("POST", path, body)
 }
 
+func (u *TestUser) Put(path string, body string) *http.Response {
+	return u.Do("PUT", path, body)
+}
+
 // Send request using a test user.
 func (u *TestUser) Do(method, path, body string) *http.Response {
 	return u.doReader(method, path, bytes.NewBufferString(body))
@@ -82,7 +86,7 @@ func (u *TestUser) Register() {
 			"pronouns": "they/them"
 		}
 	}}`
-	r := u.Post("/publisher", reqBody)
+	r := u.Put("/publisher", reqBody)
 	c.EqBody(r, `{"data": any}`)
 	c.is.Equal(r.StatusCode, 201)
 }

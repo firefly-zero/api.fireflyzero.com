@@ -30,7 +30,7 @@ func init() {
 	name := S(MinLen(2), MaxLen(40))
 	short := S(MinLen(4), MaxLen(140))
 	about := S(MinLen(10), MaxLen(10_000))
-	add("publisher", "_add", O(
+	add("publisher", "_put", O(
 		P("name", name),
 		P("links", Map(link, MinProperties(1), MaxProperties(16))),
 		P("short", short),
@@ -39,7 +39,7 @@ func init() {
 		P("pronouns", Nullable(S(MinLen(3), MaxLen(17), Pattern(`^[a-z]{1,8}/[a-z]{1,8}$`)))),
 	))
 
-	add("app", "_add", O(
+	add("app", "_put", O(
 		P("name", name),
 		P("short", short),
 		P("desc", about),

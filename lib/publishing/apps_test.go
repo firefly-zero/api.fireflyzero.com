@@ -58,7 +58,7 @@ func TestAddApp_NotApproved(t *testing.T) {
 	c := apitest.NewClient(t)
 	u := c.User("galadriel@example.com")
 	u.Register()
-	r := u.Post("/publisher/app", `{}`)
+	r := u.Put("/publisher/app", `{}`)
 	is.Equal(r.StatusCode, 403)
 	c.EqBody(r, `{"errors": [{
 		"detail": string,
@@ -73,7 +73,7 @@ func TestAddApp_EmptyRequest(t *testing.T) {
 	u := c.User("sauron@example.com")
 	u.Register()
 	u.Approve()
-	r := u.Post("/publisher/app", `{}`)
+	r := u.Put("/publisher/app", `{}`)
 	is.Equal(r.StatusCode, 400)
 	c.EqBody(r, `{"errors": [any]}`)
 }
@@ -85,7 +85,7 @@ func TestAddApp(t *testing.T) {
 	u := c.User("saruman@example.com")
 	u.Register()
 	u.Approve()
-	r := u.Post("/publisher/app", `{"data": {
+	r := u.Put("/publisher/app", `{"data": {
 		"id": "saruman.orthanc",
 		"type": "app",
 		"attributes": {

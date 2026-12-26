@@ -108,21 +108,21 @@ func GetApp(r josh.Req) josh.Resp {
 	return josh.Ok(formatApp(p))
 }
 
-// POST /publisher/app
+// PUT /publisher/app
 //
-// Resgister a new app.
-func AddApp(r josh.Req) josh.Resp {
+// Resgister a new app or update an existing one.
+func PutApp(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
 
 	if publisher.Moderation != db.ModerationApproved {
 		return josh.Forbidden(josh.Error{
-			Detail: "your account is not approved, cannot register apps",
+			Detail: "your account is not approved, cannot push apps",
 			Code:   "publisher-blocked",
 		})
 	}
 
-	body, err := schemas.ReadBody[App](r, "app", "_add")
+	body, err := schemas.ReadBody[App](r, "app", "_put")
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}

@@ -77,10 +77,10 @@ func (s Server) getRouter() josh.Router {
 
 		// Publishing: management endpoints.
 		"/publisher/apps": {GET: wrap(s, publishing.WithMe(publishing.ListMyApps))},
-		"/publisher/app":  {POST: wrap(s, publishing.WithMe(publishing.AddApp))},
+		"/publisher/app":  {PUT: wrap(s, publishing.WithMe(publishing.PutApp))},
 		"/publisher": {
-			GET:  wrap(s, publishing.WithMe(publishing.GetMyPublisher)),
-			POST: wrap(s, publishing.AddPublisher),
+			GET: wrap(s, publishing.WithMe(publishing.GetMyPublisher)),
+			PUT: wrap(s, publishing.PutPublisher),
 		},
 
 		// Installer.

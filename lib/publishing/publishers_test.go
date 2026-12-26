@@ -58,7 +58,7 @@ func TestAddPublisher_EmptyRequest(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("frodo@example.com")
-	r := u.Post("/publisher", `{"data": {}}`)
+	r := u.Put("/publisher", `{"data": {}}`)
 	c.EqBody(r, `{"errors": [{"detail": string}]}`)
 	is.Equal(r.StatusCode, 400)
 }
@@ -68,7 +68,7 @@ func TestAddPublisher(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("bilbo@example.com")
-	r := u.Post("/publisher", `{"data": {
+	r := u.Put("/publisher", `{"data": {
 		"type": "publisher",
 		"id": "lux",
 		"attributes": {
@@ -103,7 +103,7 @@ func TestAddPublisher_OptionalFields(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("legolas@example.com")
-	r := u.Post("/publisher", `{"data": {
+	r := u.Put("/publisher", `{"data": {
 		"type": "publisher",
 		"id": "lux",
 		"attributes": {

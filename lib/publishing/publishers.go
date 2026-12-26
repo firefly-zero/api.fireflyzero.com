@@ -111,15 +111,15 @@ func GetPublisher(r josh.Req) josh.Resp {
 	return josh.Ok(formatPublisher(p))
 }
 
-// POST /publisher
+// PUT /publisher
 //
 // Register publisher for the current user.
-func AddPublisher(r josh.Req) josh.Resp {
+func PutPublisher(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 	email := jwt.Email
-	body, err := schemas.ReadBody[Publisher](r, "publisher", "_add")
+	body, err := schemas.ReadBody[Publisher](r, "publisher", "_put")
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}
