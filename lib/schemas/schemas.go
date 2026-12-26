@@ -30,7 +30,7 @@ func init() {
 	name := S(MinLen(2), MaxLen(40))
 	short := S(MinLen(4), MaxLen(140))
 	details := S(MinLen(10), MaxLen(10_000))
-	add("publisher", "_put", O(
+	add("author", "_put", O(
 		P("name", name),
 		P("links", Map(link, MinProperties(1), MaxProperties(16))),
 		P("short", short),
@@ -46,7 +46,6 @@ func init() {
 		P("players", I(Min(1), Max(255))),
 		P("visibility", Enum("hidden", "unlisted", "public")),
 
-		P("copublisher", Nullable(S(MinLen(1), MaxLen(16)))),
 		P("download", Nullable(link)),
 		P("icon", Nullable(S(MinLen(12), MaxLen(64)))),
 		P("links", Map(link, MaxProperties(16))),

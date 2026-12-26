@@ -44,7 +44,7 @@ CREATE TABLE products (
     "updated_at"        timestamptz     NOT NULL DEFAULT now()
 );
 
-CREATE TABLE publishers (
+CREATE TABLE authors (
     "id"                varchar(16)     NOT NULL UNIQUE         CHECK ("id" <> ''),
     "email"             varchar(128)    NOT NULL UNIQUE         CHECK ("email" <> ''),
 
@@ -74,7 +74,7 @@ CREATE TABLE categories (
 CREATE TABLE apps (
     "id"                varchar(33)     NOT NULL UNIQUE         CHECK ("id" <> ''),
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
-    "publisher"         varchar(16)     NOT NULL REFERENCES publishers(id) ON DELETE CASCADE,
+    "author"         varchar(16)     NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "details"           text            NOT NULL                CHECK ("details" <> ''),
 
@@ -83,7 +83,7 @@ CREATE TABLE apps (
     "visibility"        visibility      NOT NULL DEFAULT 'public',
     "moderation"        moderation      NOT NULL DEFAULT 'pending',
 
-    "copublisher"       varchar(16)     NULL DEFAULT NULL REFERENCES publishers(id) ON DELETE SET NULL,
+    "coauthor"       varchar(16)     NULL DEFAULT NULL REFERENCES authors(id) ON DELETE SET NULL,
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
     "badge_icon"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_icon" <> ''),
     "download"          varchar(512)    NULL DEFAULT NULL       CHECK ("download" <> ''),
@@ -110,7 +110,7 @@ CREATE TABLE app_categories (
 DROP TABLE app_categories;
 DROP TABLE apps;
 DROP TABLE categories;
-DROP TABLE publishers;
+DROP TABLE authors;
 DROP TABLE products;
 
 DROP TYPE moderation;

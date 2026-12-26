@@ -7,69 +7,69 @@ import (
 	"github.com/matryer/is"
 )
 
-func TestListPublishers_Empty(t *testing.T) {
+func TestListAuthors_Empty(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
-	r := c.Get("/publishers")
+	r := c.Get("/authors")
 	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 }
 
-func TestListPublishers(t *testing.T) {
+func TestListAuthors(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("merry@example.com")
 
-	r := c.Get("/publishers")
+	r := c.Get("/authors")
 	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 
 	u.Register()
-	r = c.Get("/publishers")
+	r = c.Get("/authors")
 	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 
 	u.Approve()
-	r = c.Get("/publishers")
+	r = c.Get("/authors")
 	c.EqBody(r, `{"data": [{
 		"id": "merry",
-		"type": "publisher",
+		"type": "author",
 		"attributes": object
 	}]}`)
 	is.Equal(r.StatusCode, 200)
 }
 
-func TestGetPublisher_NotFound(t *testing.T) {
+func TestGetAuthor_NotFound(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
-	r := c.Get("/publisher/whatever")
+	r := c.Get("/author/whatever")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
 		"detail": string,
-		"code": "publisher-404"
+		"code": "author-404"
 	}]}`)
 }
 
-func TestAddPublisher_EmptyRequest(t *testing.T) {
+func TestAddAuthor_EmptyRequest(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("frodo@example.com")
-	r := u.Put("/publisher", `{"data": {}}`)
+	r := u.Put("/author", `{"data": {}}`)
 	c.EqBody(r, `{"errors": [{"detail": string}]}`)
 	is.Equal(r.StatusCode, 400)
 }
 
-func TestAddPublisher(t *testing.T) {
+func TestAddAuthor(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("bilbo@example.com")
-	r := u.Put("/publisher", `{"data": {
-		"type": "publisher",
+	r := u.Put("/author", `{"data": {
+		"type": "author",
 		"id": "lux",
 		"attributes": {
 			"name": "Lux",
@@ -81,7 +81,7 @@ func TestAddPublisher(t *testing.T) {
 	}}`)
 	c.EqBody(r, `{"data": {
 		"id": "lux",
-		"type": "publisher",
+		"type": "author",
 		"attributes": {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},
@@ -98,13 +98,13 @@ func TestAddPublisher(t *testing.T) {
 	is.Equal(r.StatusCode, 201)
 }
 
-func TestAddPublisher_OptionalFields(t *testing.T) {
+func TestAddAuthor_OptionalFields(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("legolas@example.com")
-	r := u.Put("/publisher", `{"data": {
-		"type": "publisher",
+	r := u.Put("/author", `{"data": {
+		"type": "author",
 		"id": "lux",
 		"attributes": {
 			"name": "Lux",
@@ -116,7 +116,7 @@ func TestAddPublisher_OptionalFields(t *testing.T) {
 	}}`)
 	c.EqBody(r, `{"data": {
 		"id": "lux",
-		"type": "publisher",
+		"type": "author",
 		"attributes": {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},

@@ -16,11 +16,11 @@ import (
 var rexAppID = regexp.MustCompile(`^[a-z0-9-]{1,16}\.[a-z0-9-]{1,16}$`)
 
 type ShortApp struct {
-	Name        string    `json:"name"`
-	Short       string    `json:"short"`
-	Copublisher *string   `json:"copublisher"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	Name      string    `json:"name"`
+	Short     string    `json:"short"`
+	Coauthor  *string   `json:"coauthor"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type App struct {
@@ -55,14 +55,14 @@ func ListApps(r josh.Req) josh.Resp {
 	return josh.Ok(resps)
 }
 
-// GET /publisher/apps
+// GET /author/apps
 //
 // List basic info for all apps of the current user.
 func ListMyApps(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
-	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
+	author := josh.Must(josh.GetSingleton[db.Author](r))
 
-	apps, err := queries.ListPublisherApps(r.Context(), publisher.ID)
+	apps, err := queries.ListAuthorApps(r.Context(), author.ID)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to fetch categories", err)
 	}
@@ -108,17 +108,17 @@ func GetApp(r josh.Req) josh.Resp {
 	return josh.Ok(formatApp(p))
 }
 
-// PUT /publisher/app
+// PUT /author/app
 //
 // Resgister a new app or update an existing one.
 func PutApp(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
-	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
+	author := josh.Must(josh.GetSingleton[db.Author](r))
 
-	if publisher.Moderation != db.ModerationApproved {
+	if author.Moderation != db.ModerationApproved {
 		return josh.Forbidden(josh.Error{
 			Detail: "your account is not approved, cannot push apps",
-			Code:   "publisher-blocked",
+			Code:   "author-blocked",
 		})
 	}
 
@@ -135,10 +135,10 @@ func PutApp(r josh.Req) josh.Resp {
 
 	// App doesn't exist yet, create it.
 	if err == pgx.ErrNoRows {
-		owned := strings.HasPrefix(body.ID, publisher.ID+".")
+		owned := strings.HasPrefix(body.ID, author.ID+".")
 		if !owned {
 			return josh.BadRequest(josh.Error{
-				Detail: "app ID must start with `" + publisher.ID + ".`",
+				Detail: "app ID must start with `" + author.ID + ".`",
 				Source: josh.SourcePointer("/data/id"),
 				Code:   "bad-id",
 			})
@@ -151,7 +151,7 @@ func PutApp(r josh.Req) josh.Resp {
 			Details:    attrs.Details,
 			Players:    int16(attrs.Players),
 			Visibility: attrs.Visibility,
-			Publisher:  publisher.ID,
+			Author:     author.ID,
 			Download:   attrs.Download,
 			Icon:       attrs.Icon,
 		}
@@ -167,8 +167,8 @@ func PutApp(r josh.Req) josh.Resp {
 	}
 
 	// App already exists, update it.
-	isCopublisher := app.Copublisher != nil && *app.Copublisher == publisher.ID
-	owned := app.Publisher == publisher.ID || isCopublisher
+	isCoauthor := app.Coauthor != nil && *app.Coauthor == author.ID
+	owned := app.Author == author.ID || isCoauthor
 	if !owned {
 		return josh.Forbidden(josh.Error{
 			Detail: "you don't own the app, cannot update it",
@@ -197,11 +197,11 @@ func formatShortApp(app db.App) josh.Data[ShortApp] {
 		ID:   app.ID,
 		Type: "app",
 		Attributes: ShortApp{
-			Name:        app.Name,
-			Short:       app.Short,
-			Copublisher: app.Copublisher,
-			CreatedAt:   app.CreatedAt.Time,
-			UpdatedAt:   app.UpdatedAt.Time,
+			Name:      app.Name,
+			Short:     app.Short,
+			Coauthor:  app.Coauthor,
+			CreatedAt: app.CreatedAt.Time,
+			UpdatedAt: app.UpdatedAt.Time,
 		},
 	}
 }
@@ -213,11 +213,11 @@ func formatApp(app db.App) josh.Data[App] {
 		ID:   app.ID,
 		Type: "app",
 		Attributes: App{
-			Name:        app.Name,
-			Short:       app.Short,
-			Copublisher: app.Copublisher,
-			CreatedAt:   app.CreatedAt.Time,
-			UpdatedAt:   app.UpdatedAt.Time,
+			Name:      app.Name,
+			Short:     app.Short,
+			Coauthor:  app.Coauthor,
+			CreatedAt: app.CreatedAt.Time,
+			UpdatedAt: app.UpdatedAt.Time,
 
 			Details:    app.Details,
 			Players:    uint8(app.Players),

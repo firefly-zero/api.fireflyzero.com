@@ -69,18 +69,18 @@ func (s Server) RegisterEndpoints(mux *http.ServeMux) {
 func (s Server) getRouter() josh.Router {
 	router := josh.Router{
 		// Publishing: anonymous endpoints.
-		"/categories":     {GET: wrapNoAuth(s, publishing.ListCategories)},
-		"/publishers":     {GET: wrapNoAuth(s, publishing.ListPublishers)},
-		"/apps":           {GET: wrapNoAuth(s, publishing.ListApps)},
-		"/app/{app}":      {GET: wrapNoAuth(s, publishing.GetApp)},
-		"/publisher/{id}": {GET: wrapNoAuth(s, publishing.GetPublisher)},
+		"/categories":  {GET: wrapNoAuth(s, publishing.ListCategories)},
+		"/authors":     {GET: wrapNoAuth(s, publishing.ListAuthors)},
+		"/apps":        {GET: wrapNoAuth(s, publishing.ListApps)},
+		"/app/{app}":   {GET: wrapNoAuth(s, publishing.GetApp)},
+		"/author/{id}": {GET: wrapNoAuth(s, publishing.GetAuthor)},
 
 		// Publishing: management endpoints.
-		"/publisher/apps": {GET: wrap(s, publishing.WithMe(publishing.ListMyApps))},
-		"/publisher/app":  {PUT: wrap(s, publishing.WithMe(publishing.PutApp))},
-		"/publisher": {
-			GET: wrap(s, publishing.WithMe(publishing.GetMyPublisher)),
-			PUT: wrap(s, publishing.PutPublisher),
+		"/author/apps": {GET: wrap(s, publishing.WithMe(publishing.ListMyApps))},
+		"/author/app":  {PUT: wrap(s, publishing.WithMe(publishing.PutApp))},
+		"/author": {
+			GET: wrap(s, publishing.WithMe(publishing.GetMyAuthor)),
+			PUT: wrap(s, publishing.PutAuthor),
 		},
 
 		// Installer.

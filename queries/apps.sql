@@ -2,20 +2,20 @@
 SELECT * FROM apps
 WHERE moderation = 'approved'
   AND visibility = 'public'
-  AND publisher IN (
-    SELECT id FROM publishers
+  AND author IN (
+    SELECT id FROM authors
     WHERE moderation = 'approved' AND visibility = 'public'
   );
 
--- name: ListPublisherApps :many
-SELECT * FROM apps WHERE publisher = $1 OR copublisher = $1;
+-- name: ListAuthorApps :many
+SELECT * FROM apps WHERE author = $1 OR coauthor = $1;
 
 -- name: GetApp :one
 SELECT * FROM apps WHERE id = $1;
 
 -- name: AddApp :one
 INSERT INTO apps
-("id", "name", "publisher", "short", "details", "players", "visibility", "download", "icon", "links")
+("id", "name", "author", "short", "details", "players", "visibility", "download", "icon", "links")
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *;
 
 -- name: SetAppModeration :one

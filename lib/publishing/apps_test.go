@@ -28,16 +28,16 @@ func TestGetApp_NotFound(t *testing.T) {
 	is.Equal(r.StatusCode, 404)
 }
 
-func TestListMyApps_NoPublisher(t *testing.T) {
+func TestListMyApps_NoAuthor(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("aragorn@example.com")
-	r := u.Get("/publisher/apps")
+	r := u.Get("/author/apps")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
 		"detail": string,
-		"code": "publisher-404"
+		"code": "author-404"
 	}]}`)
 }
 
@@ -47,7 +47,7 @@ func TestListMyApps_Empty(t *testing.T) {
 	c := apitest.NewClient(t)
 	u := c.User("gandalf@example.com")
 	u.Register()
-	r := u.Get("/publisher/apps")
+	r := u.Get("/author/apps")
 	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 }
@@ -58,11 +58,11 @@ func TestAddApp_NotApproved(t *testing.T) {
 	c := apitest.NewClient(t)
 	u := c.User("galadriel@example.com")
 	u.Register()
-	r := u.Put("/publisher/app", `{}`)
+	r := u.Put("/author/app", `{}`)
 	is.Equal(r.StatusCode, 403)
 	c.EqBody(r, `{"errors": [{
 		"detail": string,
-		"code": "publisher-blocked"
+		"code": "author-blocked"
 	}]}`)
 }
 
@@ -73,7 +73,7 @@ func TestAddApp_EmptyRequest(t *testing.T) {
 	u := c.User("sauron@example.com")
 	u.Register()
 	u.Approve()
-	r := u.Put("/publisher/app", `{}`)
+	r := u.Put("/author/app", `{}`)
 	is.Equal(r.StatusCode, 400)
 	c.EqBody(r, `{"errors": [any]}`)
 }
@@ -85,7 +85,7 @@ func TestAddApp(t *testing.T) {
 	u := c.User("saruman@example.com")
 	u.Register()
 	u.Approve()
-	r := u.Put("/publisher/app", `{"data": {
+	r := u.Put("/author/app", `{"data": {
 		"id": "saruman.orthanc",
 		"type": "app",
 		"attributes": {

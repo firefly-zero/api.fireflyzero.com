@@ -25,7 +25,7 @@ func add(name, suffix string, v Validator) {
 
 func wrapData(name, suffix string, v Validator) Validator {
 	id := String(MinLen(1), MaxLen(18), Pattern(`^[1-9][0-9]*$`))
-	if name == "publisher" {
+	if name == "author" {
 		id = S(MinLen(1), MaxLen(16), Pattern(`^[a-z0-9-]+$`))
 	}
 	if name == "app" {

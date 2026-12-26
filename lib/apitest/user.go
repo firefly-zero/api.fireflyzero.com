@@ -71,22 +71,22 @@ func (u *TestUser) fetchToken() {
 	u.token = attrs["token"].(string)
 }
 
-// Register the publisher associated with this test client.
+// Register the author associated with this test client.
 func (u *TestUser) Register() {
 	c := u.client
 	name, _, _ := strings.Cut(u.email, "@")
 	reqBody := `{"data": {
-		"type": "publisher",
+		"type": "author",
 		"id": "` + name + `",
 		"attributes": {
 			"name": "` + strings.ToUpper(name[:1]) + name[1:] + `",
 			"links": {"home": "https://fireflyzero.com"},
-			"short": "Test publisher.",
+			"short": "Test author.",
 			"details": "A test is a test, don't judge me.",
 			"pronouns": "they/them"
 		}
 	}}`
-	r := u.Put("/publisher", reqBody)
+	r := u.Put("/author", reqBody)
 	c.EqBody(r, `{"data": any}`)
 	c.is.Equal(r.StatusCode, 201)
 }
@@ -94,10 +94,10 @@ func (u *TestUser) Register() {
 func (u *TestUser) Approve() {
 	c := u.client
 	name, _, _ := strings.Cut(u.email, "@")
-	params := db.SetPublisherModerationParams{
+	params := db.SetAuthorModerationParams{
 		Moderation: db.ModerationApproved,
 		ID:         name,
 	}
-	_, err := u.client.Queries.SetPublisherModeration(c.t.Context(), params)
+	_, err := u.client.Queries.SetAuthorModeration(c.t.Context(), params)
 	c.is.NoErr(err)
 }

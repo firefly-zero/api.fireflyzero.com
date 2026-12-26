@@ -15,14 +15,14 @@ import (
 
 var rexAuthorID = regexp.MustCompile(`^[a-z0-9-]{1,16}$`)
 
-type ShortPublisher struct {
+type ShortAuthor struct {
 	Name     string  `json:"name"`
 	Short    string  `json:"short"`
 	Pronouns *string `json:"pronouns"`
 }
 
-type Publisher struct {
-	ShortPublisher
+type Author struct {
+	ShortAuthor
 	Links      map[string]string `json:"links"`
 	Details    *string           `json:"details"`
 	Visibility db.Visibility     `json:"visibility"`
@@ -37,89 +37,89 @@ func WithMe(h josh.Handler) josh.Handler {
 		queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 		email := jwt.Email
-		publisher, err := queries.GetPublisherByEmail(r.Context(), string(email))
+		author, err := queries.GetAuthorByEmail(r.Context(), string(email))
 		if err != nil {
 			if err == pgx.ErrNoRows {
 				return josh.NotFound(josh.Error{
-					Detail: "you haven't registered a publisher yet",
-					Code:   "publisher-404",
+					Detail: "you haven't registered a author yet",
+					Code:   "author-404",
 				})
 			}
-			return shared.ServerErrorR(r, "failed to fetch publisher", err)
+			return shared.ServerErrorR(r, "failed to fetch author", err)
 		}
-		r = josh.Must(josh.WithSingleton(r, publisher))
+		r = josh.Must(josh.WithSingleton(r, author))
 		return h(r)
 	}
 }
 
-// GET /publishers
+// GET /authors
 //
-// Get basic info for all public approved publishers.
-func ListPublishers(r josh.Req) josh.Resp {
+// Get basic info for all public approved authors.
+func ListAuthors(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
-	pubs, err := queries.ListPublishers(r.Context())
+	pubs, err := queries.ListAuthors(r.Context())
 	if err != nil {
-		return shared.ServerErrorR(r, "failed to fetch publishers", err)
+		return shared.ServerErrorR(r, "failed to fetch authors", err)
 	}
-	resps := make([]josh.Data[ShortPublisher], len(pubs))
+	resps := make([]josh.Data[ShortAuthor], len(pubs))
 	for i, p := range pubs {
-		resps[i] = formatShortPublisher(p)
+		resps[i] = formatShortAuthor(p)
 	}
 	return josh.Ok(resps)
 }
 
-// GET /publisher
+// GET /author
 //
-// Get all info about publisher of the current user (even if hidden or blocked).
-func GetMyPublisher(r josh.Req) josh.Resp {
-	publisher := josh.Must(josh.GetSingleton[db.Publisher](r))
-	return josh.Ok(formatPublisher(publisher))
+// Get all info about author of the current user (even if hidden or blocked).
+func GetMyAuthor(r josh.Req) josh.Resp {
+	author := josh.Must(josh.GetSingleton[db.Author](r))
+	return josh.Ok(formatAuthor(author))
 }
 
-// GET /publisher/{id}
+// GET /author/{id}
 //
-// Get all info for the given non-hidden approved publisher (author).
-func GetPublisher(r josh.Req) josh.Resp {
+// Get all info for the given non-hidden approved author (author).
+func GetAuthor(r josh.Req) josh.Resp {
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 	id := r.PathValue("id")
 	if !rexAuthorID.MatchString(id) {
 		return josh.BadRequest(josh.Error{
-			Detail: "invalid publisher ID",
+			Detail: "invalid author ID",
 			Source: josh.SourceParameter("id"),
 			Code:   "bad-id",
 		})
 	}
 
-	p, err := queries.GetPublisher(r.Context(), id)
+	p, err := queries.GetAuthor(r.Context(), id)
 	if err != nil {
 		if err == pgx.ErrNoRows {
 			return josh.NotFound(josh.Error{
-				Detail: "publisher not found",
-				Code:   "publisher-404",
+				Detail: "author not found",
+				Code:   "author-404",
 			})
 		}
-		return shared.ServerErrorR(r, "failed to fetch publisher", err)
+		return shared.ServerErrorR(r, "failed to fetch author", err)
 	}
 	if p.Moderation != db.ModerationApproved || p.Visibility == db.VisibilityHidden {
 		return josh.NotFound(josh.Error{
-			Detail: "publisher not found",
-			Code:   "publisher-404",
+			Detail: "author not found",
+			Code:   "author-404",
 		})
 	}
-	return josh.Ok(formatPublisher(p))
+	return josh.Ok(formatAuthor(p))
 }
 
-// PUT /publisher
+// PUT /author
 //
-// Register publisher for the current user.
-func PutPublisher(r josh.Req) josh.Resp {
+// Register author for the current user.
+func PutAuthor(r josh.Req) josh.Resp {
 	jwt := josh.Must(josh.GetSingleton[shared.JWT](r))
 	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 	email := jwt.Email
-	body, err := schemas.ReadBody[Publisher](r, "publisher", "_put")
+	body, err := schemas.ReadBody[Author](r, "author", "_put")
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}
@@ -132,16 +132,16 @@ func PutPublisher(r josh.Req) josh.Resp {
 			Source: josh.SourcePointer("/data/id"),
 		})
 	}
-	_, err = queries.GetPublisherByEmail(r.Context(), string(email))
+	_, err = queries.GetAuthorByEmail(r.Context(), string(email))
 	if err != pgx.ErrNoRows {
 		if err != nil {
 			return shared.ServerErrorR(r, "failed to check email availability", err)
 		}
 		return josh.BadRequest(josh.Error{
-			Detail: "you've already registered a publisher",
+			Detail: "you've already registered a author",
 		})
 	}
-	_, err = queries.GetPublisher(r.Context(), body.ID)
+	_, err = queries.GetAuthor(r.Context(), body.ID)
 	if err != pgx.ErrNoRows {
 		if err != nil {
 			return shared.ServerErrorR(r, "failed to check ID availability", err)
@@ -157,7 +157,7 @@ func PutPublisher(r josh.Req) josh.Resp {
 	}
 
 	// Save the user in the DB.
-	params := db.AddPublisherParams{
+	params := db.AddAuthorParams{
 		ID:       body.ID,
 		Email:    email,
 		Name:     attrs.Name,
@@ -166,21 +166,21 @@ func PutPublisher(r josh.Req) josh.Resp {
 		Details:  attrs.Details,
 		Pronouns: attrs.Pronouns,
 	}
-	publisher, err := queries.AddPublisher(r.Context(), params)
+	author, err := queries.AddAuthor(r.Context(), params)
 	if err != nil {
-		return shared.ServerErrorR(r, "failed to create publisher", err)
+		return shared.ServerErrorR(r, "failed to create author", err)
 	}
 
-	return josh.Created(formatPublisher(publisher))
+	return josh.Created(formatAuthor(author))
 }
 
-func formatShortPublisher(p db.Publisher) josh.Data[ShortPublisher] {
+func formatShortAuthor(p db.Author) josh.Data[ShortAuthor] {
 	var links map[string]string
 	_ = json.Unmarshal(p.Links, &links)
-	return josh.Data[ShortPublisher]{
+	return josh.Data[ShortAuthor]{
 		ID:   p.ID,
-		Type: "publisher",
-		Attributes: ShortPublisher{
+		Type: "author",
+		Attributes: ShortAuthor{
 			Name:     p.Name,
 			Short:    p.Short,
 			Pronouns: p.Pronouns,
@@ -188,13 +188,13 @@ func formatShortPublisher(p db.Publisher) josh.Data[ShortPublisher] {
 	}
 }
 
-func formatPublisher(p db.Publisher) josh.Data[Publisher] {
+func formatAuthor(p db.Author) josh.Data[Author] {
 	var links map[string]string
 	_ = json.Unmarshal(p.Links, &links)
-	return josh.Data[Publisher]{
+	return josh.Data[Author]{
 		ID:   p.ID,
-		Type: "publisher",
-		Attributes: Publisher{
+		Type: "author",
+		Attributes: Author{
 			Name:       p.Name,
 			Links:      links,
 			Short:      p.Short,
@@ -222,7 +222,11 @@ func reservedUsername(name string) bool {
 	// words used in UI ("domain language")
 	case "bot":
 	case "author":
+	case "coauthor":
 	case "publisher":
+	case "catalog":
+	case "category":
+	case "categories":
 	case "app":
 	case "firefly":
 	case "fireflyzero":

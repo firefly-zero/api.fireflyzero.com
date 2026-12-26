@@ -48,12 +48,12 @@ func run() error {
 		}
 		fmt.Printf("%s (%s)", app.Name, app.ID)
 	} else {
-		pub, err := queries.SetPublisherModeration(ctx, db.SetPublisherModerationParams{
+		pub, err := queries.SetAuthorModeration(ctx, db.SetAuthorModerationParams{
 			Moderation: mod,
 			ID:         id,
 		})
 		if err != nil {
-			return fmt.Errorf("update publisher: %v", err)
+			return fmt.Errorf("update author: %v", err)
 		}
 		fmt.Printf("%s <%s>", pub.Name, pub.Email)
 	}
