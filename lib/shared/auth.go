@@ -29,6 +29,11 @@ type JWT struct {
 	CustomerID CustomerID
 }
 
+func (jwt JWT) Admin() bool {
+	return strings.HasSuffix(jwt.Email, "@orsinium.dev") ||
+		strings.HasSuffix(jwt.Email, "@fireflyzero.com")
+}
+
 const (
 	// For how long should live the token issued on dev.
 	jwtTTL    = 8 * time.Hour

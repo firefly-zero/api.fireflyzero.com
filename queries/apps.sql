@@ -17,3 +17,6 @@ SELECT * FROM apps WHERE id = $1;
 INSERT INTO apps
 ("id", "name", "author", "short", "desc", "players", "visibility", "coauthor", "download", "icon", "links")
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *;
+
+-- name: SetAppModeration :one
+UPDATE apps SET moderation = $1 WHERE id = $2 RETURNING *;

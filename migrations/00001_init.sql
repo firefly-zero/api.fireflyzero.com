@@ -113,4 +113,7 @@ DROP TABLE categories;
 DROP TABLE publishers;
 DROP TABLE products;
 
+DROP TYPE moderation;
+DROP TYPE visibility;
+
 -- +goose StatementEnd
