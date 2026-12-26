@@ -8,7 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/shared"
+	"github.com/jackc/pgx/v5"
 	"github.com/stripe/stripe-go/v84"
 )
 
@@ -28,6 +30,15 @@ func run() error {
 	client := stripe.NewClient(config.StripeKey)
 	ctx := context.Background()
 
+	conn, err := pgx.Connect(ctx, config.PostgresURL)
+	if err != nil {
+		return fmt.Errorf("connect to PostgreSQL: %v", err)
+	}
+	defer func() {
+		_ = conn.Close(ctx)
+	}()
+	queries := db.New(conn)
+
 	sessions := client.V1CheckoutSessions.List(ctx, &stripe.CheckoutSessionListParams{
 		Expand: []*string{
 			new("data.line_items"),
@@ -37,15 +48,13 @@ func run() error {
 		Status: new("complete"),
 	})
 
-	productsList := client.V1Products.List(ctx, nil)
-	products := map[string]*stripe.Product{}
-	productSlugs := map[string]*stripe.Product{}
-	for product, err := range productsList {
-		if err != nil {
-			return fmt.Errorf("list products: %v", err)
-		}
+	productsList, err := queries.ListProducts(ctx)
+	if err != nil {
+		return fmt.Errorf("list products: %v", err)
+	}
+	products := map[string]db.Product{}
+	for _, product := range productsList {
 		products[product.ID] = product
-		productSlugs[product.Metadata["slug"]] = product
 	}
 
 	pricesList := client.V1Prices.List(ctx, nil)
@@ -87,15 +96,13 @@ func run() error {
 			if item.Price.LookupKey != "" {
 				fmt.Println("      variant:      " + item.Price.LookupKey)
 			}
-			product := products[item.Price.Product.ID]
-			if product != nil {
-				if product.Metadata["products"] != "" {
+			product, found := products[item.Price.Product.ID]
+			if found {
+				if len(product.Products) != 0 {
 					fmt.Println("      bundle:")
-					slugs := strings.SplitSeq(product.Metadata["products"], ",")
-					for slug := range slugs {
+					for _, slug := range product.Products {
 						if slug != "" {
-							subProduct := productSlugs[slug]
-							fmt.Println("        - name:     \033[95m" + subProduct.Name + "\033[0m")
+							fmt.Println("        - slug:     \033[95m" + slug + "\033[0m")
 						}
 					}
 				}

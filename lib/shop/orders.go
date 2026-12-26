@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/firefly-zero/api.fireflyzero.com/lib/db"
 	"github.com/firefly-zero/api.fireflyzero.com/lib/schemas"
 	"github.com/orsinium-labs/josh"
 	"github.com/stripe/stripe-go/v84"
@@ -120,6 +121,7 @@ func CheckoutOrder(r josh.Req) josh.Resp {
 
 func makeLineItems(r josh.Req, items []Item) ([]*stripe.CheckoutSessionCreateLineItemParams, josh.Resp) {
 	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
+	queries := josh.Must(josh.GetSingleton[*db.Queries](r))
 
 	pricesList, err := loadStripeList(client.V1Prices.List(r.Context(), &stripe.PriceListParams{
 		Active: new(true),
@@ -132,6 +134,16 @@ func makeLineItems(r josh.Req, items []Item) ([]*stripe.CheckoutSessionCreateLin
 	for _, price := range pricesList {
 		prices[price.ID] = price
 	}
+
+	productList, err := queries.ListProducts(r.Context())
+	if err != nil {
+		return nil, ServerErrorR(r, "failed to load products info", err)
+	}
+	products := make(map[string]db.Product, len(productList))
+	for _, p := range productList {
+		products[p.ID] = p
+	}
+
 	lineItems := make([]*stripe.CheckoutSessionCreateLineItemParams, len(items))
 	for i, item := range items {
 		price := prices[item.ID]
@@ -140,12 +152,18 @@ func makeLineItems(r josh.Req, items []Item) ([]*stripe.CheckoutSessionCreateLin
 				Detail: fmt.Sprintf("price for item #%d not found", i+1),
 			})
 		}
-		if price.Product.Metadata["out-of-stock"] == "true" {
+		product, found := products[price.Product.ID]
+		if !found {
+			return nil, josh.BadRequest(josh.Error{
+				Detail: fmt.Sprintf("product for item #%d not found", i+1),
+			})
+		}
+		if product.Stock == 0 {
 			return nil, josh.BadRequest(josh.Error{
 				Detail: fmt.Sprintf("item #%d (%s) is out of stock", i+1, price.Product.Name),
 			})
 		}
-		if price.Product.Metadata["hidden"] == "true" {
+		if product.Hidden {
 			return nil, josh.BadRequest(josh.Error{
 				Detail: fmt.Sprintf("item #%d (%s) cannot be purchased directly", i+1, price.Product.Name),
 			})

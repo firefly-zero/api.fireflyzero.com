@@ -99,16 +99,16 @@ func ListProducts(r josh.Req) josh.Resp {
 	if err != nil {
 		return ServerErrorR(r, "failed to retrieve the list of products", err)
 	}
+	stripeProducts := make(map[string]*stripe.Product, len(stripeProductList))
+	for _, p := range stripeProductList {
+		stripeProducts[p.ID] = p
+	}
 	prices, err := loadStripeList(client.V1Prices.List(r.Context(), &stripe.PriceListParams{
 		ListParams: stripe.ListParams{},
 		Active:     new(true),
 	}))
 	if err != nil {
 		return ServerErrorR(r, "failed to retrieve the list of prices", err)
-	}
-	stripeProducts := make(map[string]*stripe.Product, len(stripeProductList))
-	for _, p := range stripeProductList {
-		stripeProducts[p.ID] = p
 	}
 
 	// Fetch the product metadata from the DB.
