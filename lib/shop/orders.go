@@ -66,85 +66,17 @@ func CheckoutOrder(r josh.Req) josh.Resp {
 	}
 	attrs := body.Attributes
 
-	pricesList, err := loadStripeList(client.V1Prices.List(r.Context(), &stripe.PriceListParams{
-		Active: new(true),
-		Expand: []*string{new("data.product")},
-	}))
-	if err != nil {
-		return ServerErrorR(r, "failed to list prices", err)
+	lineItems, resp := makeLineItems(r, attrs.Items)
+	if resp.Status != 0 {
+		return resp
 	}
-	prices := make(map[string]*stripe.Price)
-	for _, price := range pricesList {
-		prices[price.ID] = price
-	}
-	lineItems := make([]*stripe.CheckoutSessionCreateLineItemParams, len(attrs.Items))
-	for i, item := range attrs.Items {
-		price := prices[item.ID]
-		if price == nil {
-			return josh.BadRequest(josh.Error{
-				Detail: fmt.Sprintf("price for item #%d not found", i+1),
-			})
-		}
-		if price.Product.Metadata["out-of-stock"] == "true" {
-			return josh.BadRequest(josh.Error{
-				Detail: fmt.Sprintf("item #%d (%s) is out of stock", i+1, price.Product.Name),
-			})
-		}
-		if price.Product.Metadata["hidden"] == "true" {
-			return josh.BadRequest(josh.Error{
-				Detail: fmt.Sprintf("item #%d (%s) cannot be purchased directly", i+1, price.Product.Name),
-			})
-		}
-		lineItem := stripe.CheckoutSessionCreateLineItemParams{
-			Price:    &item.ID,
-			Quantity: new(int64(item.Qty)),
-			Metadata: map[string]string{},
-		}
-		if len(item.Variants) != 0 {
-			for j, variantID := range item.Variants {
-				price := prices[variantID]
-				if price == nil {
-					return josh.BadRequest(josh.Error{
-						Detail: fmt.Sprintf("price for variant #%d of item #%d not found", j+1, i+1),
-					})
-				}
-			}
-			lineItem.Metadata["variants"] = strings.Join(item.Variants, ",")
-		}
-		lineItems[i] = &lineItem
-	}
-
 	shipping, err := calculateShipping(attrs.Country, attrs.Items)
 	if err != nil {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}
-
-	// If a promo code is provided, check it and activate the discount.
-	var discounts []*stripe.CheckoutSessionCreateDiscountParams
-	if attrs.Promotion != "" {
-		code := strings.TrimSpace(attrs.Promotion)
-		code = strings.ReplaceAll(code, " ", "_")
-		codes, err := loadStripeList(client.V1PromotionCodes.List(r.Context(), &stripe.PromotionCodeListParams{
-			Active: new(true),
-			Code:   &code,
-		}))
-		if err != nil {
-			return ServerErrorR(r, "failed to check promotion code", err)
-		}
-		if len(codes) == 0 {
-			return josh.BadRequest(josh.Error{
-				Detail: "unknown promotion code",
-			})
-		}
-		codeInfo := codes[0]
-		if codeInfo.Customer != nil && codeInfo.Customer.ID != string(customerID) {
-			return josh.BadRequest(josh.Error{
-				Detail: "this promotion code is for someone else",
-			})
-		}
-		discounts = []*stripe.CheckoutSessionCreateDiscountParams{{
-			PromotionCode: &codeInfo.ID,
-		}}
+	discounts, resp := makeDiscounts(r, attrs.Promotion)
+	if resp.Status != 0 {
+		return resp
 	}
 
 	params := stripe.CheckoutSessionCreateParams{
@@ -184,6 +116,93 @@ func CheckoutOrder(r josh.Req) josh.Resp {
 			RedirectURL: session.URL,
 		},
 	})
+}
+
+func makeLineItems(r josh.Req, items []Item) ([]*stripe.CheckoutSessionCreateLineItemParams, josh.Resp) {
+	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
+
+	pricesList, err := loadStripeList(client.V1Prices.List(r.Context(), &stripe.PriceListParams{
+		Active: new(true),
+		Expand: []*string{new("data.product")},
+	}))
+	if err != nil {
+		return nil, ServerErrorR(r, "failed to list prices", err)
+	}
+	prices := make(map[string]*stripe.Price)
+	for _, price := range pricesList {
+		prices[price.ID] = price
+	}
+	lineItems := make([]*stripe.CheckoutSessionCreateLineItemParams, len(items))
+	for i, item := range items {
+		price := prices[item.ID]
+		if price == nil {
+			return nil, josh.BadRequest(josh.Error{
+				Detail: fmt.Sprintf("price for item #%d not found", i+1),
+			})
+		}
+		if price.Product.Metadata["out-of-stock"] == "true" {
+			return nil, josh.BadRequest(josh.Error{
+				Detail: fmt.Sprintf("item #%d (%s) is out of stock", i+1, price.Product.Name),
+			})
+		}
+		if price.Product.Metadata["hidden"] == "true" {
+			return nil, josh.BadRequest(josh.Error{
+				Detail: fmt.Sprintf("item #%d (%s) cannot be purchased directly", i+1, price.Product.Name),
+			})
+		}
+		lineItem := stripe.CheckoutSessionCreateLineItemParams{
+			Price:    &item.ID,
+			Quantity: new(int64(item.Qty)),
+			Metadata: map[string]string{},
+		}
+		if len(item.Variants) != 0 {
+			for j, variantID := range item.Variants {
+				price := prices[variantID]
+				if price == nil {
+					return nil, josh.BadRequest(josh.Error{
+						Detail: fmt.Sprintf("price for variant #%d of item #%d not found", j+1, i+1),
+					})
+				}
+			}
+			lineItem.Metadata["variants"] = strings.Join(item.Variants, ",")
+		}
+		lineItems[i] = &lineItem
+	}
+	return lineItems, josh.NoResponse()
+}
+
+// If a promo code is provided, check it and activate the discount.
+func makeDiscounts(r josh.Req, promotion string) ([]*stripe.CheckoutSessionCreateDiscountParams, josh.Resp) {
+	client := josh.Must(josh.GetSingleton[*stripe.Client](r))
+	customerID := josh.Must(josh.GetSingleton[CustomerID](r))
+
+	if promotion == "" {
+		return nil, josh.NoResponse()
+	}
+	code := strings.TrimSpace(promotion)
+	code = strings.ReplaceAll(code, " ", "_")
+	codes, err := loadStripeList(client.V1PromotionCodes.List(r.Context(), &stripe.PromotionCodeListParams{
+		Active: new(true),
+		Code:   &code,
+	}))
+	if err != nil {
+		return nil, ServerErrorR(r, "failed to check promotion code", err)
+	}
+	if len(codes) == 0 {
+		return nil, josh.BadRequest(josh.Error{
+			Detail: "unknown promotion code",
+		})
+	}
+	codeInfo := codes[0]
+	if codeInfo.Customer != nil && codeInfo.Customer.ID != string(customerID) {
+		return nil, josh.BadRequest(josh.Error{
+			Detail: "this promotion code is for someone else",
+		})
+	}
+	discounts := []*stripe.CheckoutSessionCreateDiscountParams{{
+		PromotionCode: &codeInfo.ID,
+	}}
+	return discounts, josh.NoResponse()
 }
 
 // GET /order/{order}
