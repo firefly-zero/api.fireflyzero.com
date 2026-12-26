@@ -127,25 +127,6 @@ func PutApp(r josh.Req) josh.Resp {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}
 	attrs := body.Attributes
-
-	// Extra validation.
-	if attrs.Copublisher != nil {
-		coPub, err := queries.GetPublisher(r.Context(), *attrs.Copublisher)
-		if err != nil {
-			return josh.NotFound(josh.Error{
-				Detail: "copublisher not found",
-				Code:   "copublisher-404",
-				Source: josh.SourcePointer("/data/attributes/copublisher"),
-			})
-		}
-		if coPub.Moderation != db.ModerationApproved {
-			return josh.Forbidden(josh.Error{
-				Detail: "copublisher's account is not approved, cannot push apps",
-				Code:   "publisher-blocked",
-				Source: josh.SourcePointer("/data/attributes/copublisher"),
-			})
-		}
-	}
 	links, err := json.Marshal(attrs.Links)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to save links", err)
@@ -163,17 +144,16 @@ func PutApp(r josh.Req) josh.Resp {
 			})
 		}
 		params := db.AddAppParams{
-			ID:          body.ID,
-			Name:        attrs.Name,
-			Links:       links,
-			Short:       attrs.Short,
-			Details:     attrs.Details,
-			Players:     int16(attrs.Players),
-			Visibility:  attrs.Visibility,
-			Publisher:   publisher.ID,
-			Copublisher: attrs.Copublisher,
-			Download:    attrs.Download,
-			Icon:        attrs.Icon,
+			ID:         body.ID,
+			Name:       attrs.Name,
+			Links:      links,
+			Short:      attrs.Short,
+			Details:    attrs.Details,
+			Players:    int16(attrs.Players),
+			Visibility: attrs.Visibility,
+			Publisher:  publisher.ID,
+			Download:   attrs.Download,
+			Icon:       attrs.Icon,
 		}
 		app, err := queries.AddApp(r.Context(), params)
 		if err != nil {
@@ -187,7 +167,8 @@ func PutApp(r josh.Req) josh.Resp {
 	}
 
 	// App already exists, update it.
-	owned := app.Publisher == publisher.ID || (app.Copublisher != nil && app.Copublisher == &app.Publisher)
+	isCopublisher := app.Copublisher != nil && *app.Copublisher == publisher.ID
+	owned := app.Publisher == publisher.ID || isCopublisher
 	if !owned {
 		return josh.Forbidden(josh.Error{
 			Detail: "you don't own the app, cannot update it",
