@@ -12,6 +12,7 @@ import (
 
 // Assert that the response body is equal to the expected JSON.
 func (c *TestClient) EqBody(r *http.Response, exp string) any {
+	c.t.Helper()
 	c.is.Helper()
 	var got any
 	err := json.NewDecoder(r.Body).Decode(&got)
@@ -22,6 +23,7 @@ func (c *TestClient) EqBody(r *http.Response, exp string) any {
 
 // Assert that the given object (of any type) is equal to the expected JSON.
 func (c *TestClient) EqObject(got any, exp string) {
+	c.t.Helper()
 	c.is.Helper()
 	testo.Assert(c.t, got, exp)
 }

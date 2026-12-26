@@ -16,6 +16,31 @@ func TestListPublishers_Empty(t *testing.T) {
 	is.Equal(r.StatusCode, 200)
 }
 
+func TestListPublishers(t *testing.T) {
+	t.Parallel()
+	is := is.New(t)
+	c := apitest.NewClient(t)
+	u := c.User("merry@example.com")
+
+	r := c.Get("/publishers")
+	c.EqBody(r, `{"data": []}`)
+	is.Equal(r.StatusCode, 200)
+
+	u.Register()
+	r = c.Get("/publishers")
+	c.EqBody(r, `{"data": []}`)
+	is.Equal(r.StatusCode, 200)
+
+	u.Approve()
+	r = c.Get("/publishers")
+	c.EqBody(r, `{"data": [{
+		"id": "merry",
+		"type": "publisher",
+		"attributes": object
+	}]}`)
+	is.Equal(r.StatusCode, 200)
+}
+
 func TestGetPublisher_NotFound(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
