@@ -99,10 +99,12 @@ func setup(
 		Config:  config,
 		KeyFunc: shared.NewKeyFunc(context.Background(), config),
 		Clock:   time.Now,
-		Stripe:  stripe.NewClient(config.StripeKey),
 		Cache:   cache,
 		Devices: installer.NewDevices(),
 		Queries: queries,
+	}
+	if config.StripeKey != "" {
+		server.Stripe = stripe.NewClient(config.StripeKey)
 	}
 	mux := http.NewServeMux()
 	server.RegisterEndpoints(mux)

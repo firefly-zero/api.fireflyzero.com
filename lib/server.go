@@ -2,6 +2,7 @@ package lib
 
 import (
 	"log/slog"
+	"maps"
 	"net/http"
 	"time"
 
@@ -67,15 +68,6 @@ func (s Server) RegisterEndpoints(mux *http.ServeMux) {
 
 func (s Server) getRouter() josh.Router {
 	router := josh.Router{
-		// Shop.
-		"/products":      {GET: wrapNoAuth(s, withCache(10*time.Minute, shop.ListProducts))},
-		"/goal":          {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetGoal))},
-		"/rates":         {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetExchangeRates))},
-		"/checkout":      {POST: wrap(s, shop.WithCustomer(shop.CheckoutOrder))},
-		"/order/{order}": {GET: wrap(s, shop.WithCustomer(shop.GetOrder))},
-		"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
-		"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
-
 		// Publishing: anonymous endpoints.
 		"/categories":     {GET: wrapNoAuth(s, publishing.ListCategories)},
 		"/publishers":     {GET: wrapNoAuth(s, publishing.ListPublishers)},
@@ -100,6 +92,21 @@ func (s Server) getRouter() josh.Router {
 		"/healthz/ready": {GET: Ready},
 		"/healthz/start": {GET: Start},
 	}
+
+	// Shop.
+	if s.Stripe != nil {
+		maps.Copy(router, josh.Router{
+			"/products":      {GET: wrapNoAuth(s, withCache(10*time.Minute, shop.ListProducts))},
+			"/goal":          {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetGoal))},
+			"/rates":         {GET: wrapNoAuth(s, withCache(5*time.Minute, shop.GetExchangeRates))},
+			"/checkout":      {POST: wrap(s, shop.WithCustomer(shop.CheckoutOrder))},
+			"/order/{order}": {GET: wrap(s, shop.WithCustomer(shop.GetOrder))},
+			"/orders":        {GET: wrap(s, shop.WithCustomer(shop.ListOrders))},
+			"/shipping":      {POST: wrap(s, shop.WithCustomer(shop.QueryShipping))},
+		})
+	}
+
+	// Dev-only endpoints.
 	if s.Config.Debug {
 		router["/dev/token"] = josh.Endpoint{
 			GET: josh.Wrap(middlewares.With2(s.Config, s.Logger, shared.GenerateToken)),
