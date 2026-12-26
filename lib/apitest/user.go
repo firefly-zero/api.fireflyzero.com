@@ -82,7 +82,7 @@ func (u *TestUser) Register() {
 			"name": "` + strings.ToUpper(name[:1]) + name[1:] + `",
 			"links": {"home": "https://fireflyzero.com"},
 			"short": "Test publisher.",
-			"about": "A test is a test, don't judge me.",
+			"details": "A test is a test, don't judge me.",
 			"pronouns": "they/them"
 		}
 	}}`

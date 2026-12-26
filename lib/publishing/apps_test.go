@@ -91,10 +91,10 @@ func TestAddApp(t *testing.T) {
 		"attributes": {
 			"name": "Orthanc",
 			"short": "Produces orcs",
-			"desc": "I didn't make it but I gonna use it ;)",
+			"details": "I didn't make it but I gonna use it ;)",
 			"players": 2,
 			"visibility": "public",
-			"coauthor": null,
+			"copublisher": null,
 			"download": "https://example.com/download/orthanc",
 			"icon": "fa-solid fa-chess-rook",
 			"links": {}

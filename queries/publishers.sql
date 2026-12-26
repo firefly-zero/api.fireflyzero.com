@@ -10,7 +10,7 @@ SELECT * FROM publishers WHERE email = $1;
 
 -- name: AddPublisher :one
 INSERT INTO publishers
-("id", "email", "name", "links", "short", "about", "pronouns")
+("id", "email", "name", "links", "short", "details", "pronouns")
 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
 
 -- name: SetPublisherModeration :one

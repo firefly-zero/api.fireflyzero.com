@@ -54,7 +54,7 @@ CREATE TABLE publishers (
     "moderation"        moderation      NOT NULL DEFAULT 'pending',
     "links"             jsonb           NOT NULL,
 
-    "about"             text            NULL DEFAULT NULL       CHECK ("about" <> ''),
+    "details"           text            NULL DEFAULT NULL       CHECK ("details" <> ''),
     "pronouns"          varchar(17)     NULL DEFAULT NULL       CHECK ("pronouns" <> ''),
 
     "created_at"        timestamptz     NOT NULL DEFAULT now(),
@@ -74,16 +74,16 @@ CREATE TABLE categories (
 CREATE TABLE apps (
     "id"                varchar(33)     NOT NULL UNIQUE         CHECK ("id" <> ''),
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
-    "author"            varchar(16)     NOT NULL REFERENCES publishers(id) ON DELETE CASCADE,
+    "publisher"         varchar(16)     NOT NULL REFERENCES publishers(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
-    "desc"              text            NOT NULL                CHECK ("desc" <> ''),
+    "details"           text            NOT NULL                CHECK ("details" <> ''),
 
     -- Binary mask for the number of supported players.
     "players"           smallint        NOT NULL DEFAULT 1,
     "visibility"        visibility      NOT NULL DEFAULT 'public',
     "moderation"        moderation      NOT NULL DEFAULT 'pending',
 
-    "coauthor"          varchar(16)     NULL DEFAULT NULL REFERENCES publishers(id) ON DELETE SET NULL,
+    "copublisher"       varchar(16)     NULL DEFAULT NULL REFERENCES publishers(id) ON DELETE SET NULL,
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
     "badge_icon"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_icon" <> ''),
     "download"          varchar(512)    NULL DEFAULT NULL       CHECK ("download" <> ''),

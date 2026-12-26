@@ -29,24 +29,24 @@ func init() {
 	link := S(MinLen(11), MaxLen(240), Pattern(`^https://.+$`))
 	name := S(MinLen(2), MaxLen(40))
 	short := S(MinLen(4), MaxLen(140))
-	about := S(MinLen(10), MaxLen(10_000))
+	details := S(MinLen(10), MaxLen(10_000))
 	add("publisher", "_put", O(
 		P("name", name),
 		P("links", Map(link, MinProperties(1), MaxProperties(16))),
 		P("short", short),
 
-		P("about", Nullable(about)),
+		P("details", Nullable(details)),
 		P("pronouns", Nullable(S(MinLen(3), MaxLen(17), Pattern(`^[a-z]{1,8}/[a-z]{1,8}$`)))),
 	))
 
 	add("app", "_put", O(
 		P("name", name),
 		P("short", short),
-		P("desc", about),
+		P("details", details),
 		P("players", I(Min(1), Max(255))),
 		P("visibility", Enum("hidden", "unlisted", "public")),
 
-		P("coauthor", Nullable(S(MinLen(1), MaxLen(16)))),
+		P("copublisher", Nullable(S(MinLen(1), MaxLen(16)))),
 		P("download", Nullable(link)),
 		P("icon", Nullable(S(MinLen(12), MaxLen(64)))),
 		P("links", Map(link, MaxProperties(16))),

@@ -75,7 +75,7 @@ func TestAddPublisher(t *testing.T) {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},
 			"short": "Home of bright ideas.",
-			"about": "We make it FOSS, we make it cool.",
+			"details": "We make it FOSS, we make it cool.",
 			"pronouns": "they/them"
 		}
 	}}`)
@@ -86,7 +86,7 @@ func TestAddPublisher(t *testing.T) {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},
 			"short": "Home of bright ideas.",
-			"about": "We make it FOSS, we make it cool.",
+			"details": "We make it FOSS, we make it cool.",
 			"pronouns": "they/them",
 
 			"moderation": "pending",
@@ -110,7 +110,7 @@ func TestAddPublisher_OptionalFields(t *testing.T) {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},
 			"short": "Home of bright ideas.",
-			"about": null,
+			"details": null,
 			"pronouns": null
 		}
 	}}`)
@@ -121,7 +121,7 @@ func TestAddPublisher_OptionalFields(t *testing.T) {
 			"name": "Lux",
 			"links": {"home": "https://fireflyzero.com"},
 			"short": "Home of bright ideas.",
-			"about": null,
+			"details": null,
 			"pronouns": null,
 
 			"moderation": "pending",

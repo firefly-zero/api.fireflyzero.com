@@ -24,7 +24,7 @@ type ShortPublisher struct {
 type Publisher struct {
 	ShortPublisher
 	Links      map[string]string `json:"links"`
-	About      *string           `json:"about"`
+	Details    *string           `json:"details"`
 	Visibility db.Visibility     `json:"visibility"`
 	Moderation db.Moderation     `json:"moderation"`
 	CreatedAt  time.Time         `json:"created_at"`
@@ -163,7 +163,7 @@ func PutPublisher(r josh.Req) josh.Resp {
 		Name:     attrs.Name,
 		Links:    links,
 		Short:    attrs.Short,
-		About:    attrs.About,
+		Details:  attrs.Details,
 		Pronouns: attrs.Pronouns,
 	}
 	publisher, err := queries.AddPublisher(r.Context(), params)
@@ -198,7 +198,7 @@ func formatPublisher(p db.Publisher) josh.Data[Publisher] {
 			Name:       p.Name,
 			Links:      links,
 			Short:      p.Short,
-			About:      p.About,
+			Details:    p.Details,
 			Pronouns:   p.Pronouns,
 			Visibility: p.Visibility,
 			Moderation: p.Moderation,

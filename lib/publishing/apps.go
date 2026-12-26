@@ -16,16 +16,16 @@ import (
 var rexAppID = regexp.MustCompile(`^[a-z0-9-]{1,16}\.[a-z0-9-]{1,16}$`)
 
 type ShortApp struct {
-	Name      string    `json:"name"`
-	Short     string    `json:"short"`
-	Coauthor  *string   `json:"coauthor"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Name        string    `json:"name"`
+	Short       string    `json:"short"`
+	Copublisher *string   `json:"copublisher"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type App struct {
 	ShortApp
-	Desc       string            `json:"desc"`
+	Details    string            `json:"details"`
 	Players    uint8             `json:"players"`
 	Visibility db.Visibility     `json:"visibility"`
 	Moderation db.Moderation     `json:"moderation"`
@@ -145,17 +145,17 @@ func PutApp(r josh.Req) josh.Resp {
 	// App doesn't exist yet, create it.
 	if err == pgx.ErrNoRows {
 		params := db.AddAppParams{
-			ID:         body.ID,
-			Name:       attrs.Name,
-			Links:      links,
-			Short:      attrs.Short,
-			Desc:       attrs.Desc,
-			Players:    int16(attrs.Players),
-			Visibility: attrs.Visibility,
-			Author:     publisher.ID,
-			Coauthor:   attrs.Coauthor,
-			Download:   attrs.Download,
-			Icon:       attrs.Icon,
+			ID:          body.ID,
+			Name:        attrs.Name,
+			Links:       links,
+			Short:       attrs.Short,
+			Details:     attrs.Details,
+			Players:     int16(attrs.Players),
+			Visibility:  attrs.Visibility,
+			Publisher:   publisher.ID,
+			Copublisher: attrs.Copublisher,
+			Download:    attrs.Download,
+			Icon:        attrs.Icon,
 		}
 		app, err := queries.AddApp(r.Context(), params)
 		if err != nil {
@@ -181,11 +181,11 @@ func formatShortApp(app db.App) josh.Data[ShortApp] {
 		ID:   app.ID,
 		Type: "app",
 		Attributes: ShortApp{
-			Name:      app.Name,
-			Short:     app.Short,
-			Coauthor:  app.Coauthor,
-			CreatedAt: app.CreatedAt.Time,
-			UpdatedAt: app.UpdatedAt.Time,
+			Name:        app.Name,
+			Short:       app.Short,
+			Copublisher: app.Copublisher,
+			CreatedAt:   app.CreatedAt.Time,
+			UpdatedAt:   app.UpdatedAt.Time,
 		},
 	}
 }
@@ -197,13 +197,13 @@ func formatApp(app db.App) josh.Data[App] {
 		ID:   app.ID,
 		Type: "app",
 		Attributes: App{
-			Name:      app.Name,
-			Short:     app.Short,
-			Coauthor:  app.Coauthor,
-			CreatedAt: app.CreatedAt.Time,
-			UpdatedAt: app.UpdatedAt.Time,
+			Name:        app.Name,
+			Short:       app.Short,
+			Copublisher: app.Copublisher,
+			CreatedAt:   app.CreatedAt.Time,
+			UpdatedAt:   app.UpdatedAt.Time,
 
-			Desc:       app.Desc,
+			Details:    app.Details,
 			Players:    uint8(app.Players),
 			Visibility: app.Visibility,
 			Moderation: app.Moderation,
