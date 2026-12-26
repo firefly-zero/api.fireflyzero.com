@@ -128,49 +128,52 @@ func PutApp(r josh.Req) josh.Resp {
 	}
 	attrs := body.Attributes
 
-	// Additional validation.
 	if !strings.HasPrefix(body.ID, publisher.ID+".") {
 		return josh.BadRequest(josh.Error{
-			Detail: "app ID must tart with `" + publisher.ID + ".`",
+			Detail: "app ID must start with `" + publisher.ID + ".`",
 			Source: josh.SourcePointer("/data/id"),
 			Code:   "bad-id",
 		})
 	}
-	_, err = queries.GetApp(r.Context(), body.ID)
-	if err != pgx.ErrNoRows {
-		if err != nil {
-			return shared.ServerErrorR(r, "failed to check email availability", err)
-		}
-		return josh.BadRequest(josh.Error{
-			Detail: "you've already registered an app with this ID",
-			Source: josh.SourcePointer("/data/id"),
-			Code:   "bad-id",
-		})
-	}
+
 	links, err := json.Marshal(attrs.Links)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to save links", err)
 	}
+	app, err := queries.GetApp(r.Context(), body.ID)
 
-	// Save the user in the DB.
-	params := db.AddAppParams{
-		ID:         body.ID,
-		Name:       attrs.Name,
-		Links:      links,
-		Short:      attrs.Short,
-		Desc:       attrs.Desc,
-		Players:    int16(attrs.Players),
-		Visibility: attrs.Visibility,
-		Author:     publisher.ID,
-		Coauthor:   attrs.Coauthor,
-		Download:   attrs.Download,
-		Icon:       attrs.Icon,
+	// App doesn't exist yet, create it.
+	if err == pgx.ErrNoRows {
+		params := db.AddAppParams{
+			ID:         body.ID,
+			Name:       attrs.Name,
+			Links:      links,
+			Short:      attrs.Short,
+			Desc:       attrs.Desc,
+			Players:    int16(attrs.Players),
+			Visibility: attrs.Visibility,
+			Author:     publisher.ID,
+			Coauthor:   attrs.Coauthor,
+			Download:   attrs.Download,
+			Icon:       attrs.Icon,
+		}
+		app, err := queries.AddApp(r.Context(), params)
+		if err != nil {
+			return shared.ServerErrorR(r, "failed to create app", err)
+		}
+		return josh.Created(formatApp(app))
 	}
-	app, err := queries.AddApp(r.Context(), params)
+
 	if err != nil {
-		return shared.ServerErrorR(r, "failed to create app", err)
+		return shared.ServerErrorR(r, "failed to check email availability", err)
 	}
-	return josh.Created(formatApp(app))
+
+	_ = app
+	return josh.BadRequest(josh.Error{
+		Detail: "you've already registered an app with this ID",
+		Source: josh.SourcePointer("/data/id"),
+		Code:   "bad-id",
+	})
 }
 
 func formatShortApp(app db.App) josh.Data[ShortApp] {
