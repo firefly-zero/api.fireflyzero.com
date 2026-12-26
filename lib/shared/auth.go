@@ -37,7 +37,7 @@ func (jwt JWT) Admin() bool {
 const (
 	// For how long should live the token issued on dev.
 	jwtTTL    = 8 * time.Hour
-	jwkSetURL = "https://kxllbgiurjbkwtjarkec.supabase.co/auth/v1/.well-known/jwks.json"
+	jwkSetURL = "https://juxfqootmvfxxuytlcdk.supabase.co/auth/v1/.well-known/jwks.json"
 )
 
 func NewKeyFunc(ctx context.Context, config Config) jwt.Keyfunc {
