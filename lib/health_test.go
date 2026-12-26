@@ -13,17 +13,17 @@ func TestHealthz(t *testing.T) {
 	c := apitest.NewClient(t)
 
 	{
-		r := c.DoAnon("GET", "/healthz/ready", "")
+		r := c.Get("/healthz/ready")
 		is.Equal(r.StatusCode, 200)
 	}
 
 	{
-		r := c.DoAnon("GET", "/healthz/live", "")
+		r := c.Get("/healthz/live")
 		is.Equal(r.StatusCode, 200)
 	}
 
 	{
-		r := c.DoAnon("GET", "/healthz/start", "")
+		r := c.Get("/healthz/start")
 		is.Equal(r.StatusCode, 200)
 	}
 }

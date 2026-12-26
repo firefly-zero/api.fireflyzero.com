@@ -11,7 +11,7 @@ func TestListApps_Empty(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
-	r := c.DoAnon("GET", "/apps", "")
+	r := c.Get("/apps")
 	c.EqBody(r, `{"data": []}`)
 	is.Equal(r.StatusCode, 200)
 }
@@ -20,7 +20,7 @@ func TestGetApp_NotFound(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
-	r := c.DoAnon("GET", "/app/whoever.whatever", "")
+	r := c.Get("/app/whoever.whatever")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
 		"detail": any,
@@ -33,7 +33,7 @@ func TestListMyApps_NoPublisher(t *testing.T) {
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	u := c.User("aragorn@example.com")
-	r := u.DoUser("GET", "/publisher/apps", "")
+	r := u.Get("/publisher/apps")
 	is.Equal(r.StatusCode, 404)
 	c.EqBody(r, `{"errors": [{
 		"detail": string,

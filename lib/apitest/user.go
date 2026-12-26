@@ -18,16 +18,20 @@ func newUser(client TestClient, email string) TestUser {
 	return TestUser{client: client, email: email}
 }
 
-func (u *TestUser) GetUser(path string) *http.Response {
-	return u.DoUser("GET", path, "")
+func (u *TestUser) Get(path string) *http.Response {
+	return u.Do("GET", path, "")
+}
+
+func (u *TestUser) Post(path string, body string) *http.Response {
+	return u.Do("POST", path, body)
 }
 
 // Send request using a test user.
-func (u *TestUser) DoUser(method, path, body string) *http.Response {
-	return u.DoUserReader(method, path, bytes.NewBufferString(body))
+func (u *TestUser) Do(method, path, body string) *http.Response {
+	return u.doReader(method, path, bytes.NewBufferString(body))
 }
 
-func (u *TestUser) DoUserReader(method, path string, body io.Reader) *http.Response {
+func (u *TestUser) doReader(method, path string, body io.Reader) *http.Response {
 	c := u.client
 	u.fetchToken()
 	client := c.server.Client()
@@ -51,7 +55,7 @@ func (u *TestUser) fetchToken() {
 	if u.email == "" {
 		c.t.Fatal("email is not provided")
 	}
-	resp := c.DoAnon("GET", "/dev/token?email="+u.email, "")
+	resp := c.Get("/dev/token?email=" + u.email)
 	c.is.Equal(resp.StatusCode, 200)
 	body := map[string]map[string]any{}
 	err := json.NewDecoder(resp.Body).Decode(&body)
@@ -60,7 +64,7 @@ func (u *TestUser) fetchToken() {
 	u.token = attrs["token"].(string)
 }
 
-// Register the user associated with this test client.
+// Register the publisher associated with this test client.
 func (u *TestUser) Register() {
 	c := u.client
 	reqBody := `{"data": {
@@ -71,15 +75,7 @@ func (u *TestUser) Register() {
 			"timezone": "Europe/Amsterdam"
 		}
 	}}`
-	r := u.DoUser("POST", "/users/me", reqBody)
+	r := u.Post("/users/me", reqBody)
 	c.EqBody(r, `{"data": string}`)
 	c.is.Equal(r.StatusCode, 201)
-}
-
-func (u *TestUser) GetMe() map[string]any {
-	c := u.client
-	r := u.DoUser("GET", "/users/me", ``)
-	body := c.EqBody(r, `{"data": string}`)
-	c.is.Equal(r.StatusCode, 200)
-	return GetResource(body)
 }

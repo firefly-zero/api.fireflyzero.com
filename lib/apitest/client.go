@@ -121,12 +121,12 @@ func (c *TestClient) SetTime(d string) {
 	c.clock.now = &now
 }
 
-func (c *TestClient) GetAnon(path string) *http.Response {
-	return c.DoAnon("GET", path, "")
+func (c *TestClient) Get(path string) *http.Response {
+	return c.Do("GET", path, "")
 }
 
 // Send anonymous request.
-func (c *TestClient) DoAnon(method, path, body string) *http.Response {
+func (c *TestClient) Do(method, path, body string) *http.Response {
 	client := c.server.Client()
 	req, err := http.NewRequest(method, c.server.URL+path, bytes.NewBufferString(body))
 	req.Header.Set("Accept", "application/vnd.api+json")
