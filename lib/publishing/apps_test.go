@@ -40,3 +40,14 @@ func TestListMyApps_NoPublisher(t *testing.T) {
 		"code": "publisher-404"
 	}]}`)
 }
+
+func TestListMyApps_Empty(t *testing.T) {
+	t.Parallel()
+	is := is.New(t)
+	c := apitest.NewClient(t)
+	u := c.User("aragorn@example.com")
+	u.Register()
+	r := u.Get("/publisher/apps")
+	c.EqBody(r, `{"data": []}`)
+	is.Equal(r.StatusCode, 200)
+}

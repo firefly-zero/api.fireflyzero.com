@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 )
 
 // Test client that can be used to send authenticated API requests.
@@ -67,15 +68,19 @@ func (u *TestUser) fetchToken() {
 // Register the publisher associated with this test client.
 func (u *TestUser) Register() {
 	c := u.client
+	name, _, _ := strings.Cut(u.email, "@")
 	reqBody := `{"data": {
-		"type": "me",
+		"type": "publisher",
+		"id": "` + name + `",
 		"attributes": {
-			"language": "en",
-			"country": "NL",
-			"timezone": "Europe/Amsterdam"
+			"name": "` + strings.ToUpper(name[:1]) + name[1:] + `",
+			"links": {"home": "https://fireflyzero.com"},
+			"short": "Test publisher.",
+			"about": "A test is a test, don't judge me.",
+			"pronouns": "they/them"
 		}
 	}}`
-	r := u.Post("/users/me", reqBody)
-	c.EqBody(r, `{"data": string}`)
+	r := u.Post("/publisher", reqBody)
+	c.EqBody(r, `{"data": any}`)
 	c.is.Equal(r.StatusCode, 201)
 }
