@@ -128,14 +128,24 @@ func PutApp(r josh.Req) josh.Resp {
 	}
 	attrs := body.Attributes
 
-	if !strings.HasPrefix(body.ID, publisher.ID+".") {
-		return josh.BadRequest(josh.Error{
-			Detail: "app ID must start with `" + publisher.ID + ".`",
-			Source: josh.SourcePointer("/data/id"),
-			Code:   "bad-id",
-		})
+	// Extra validation.
+	if attrs.Copublisher != nil {
+		coPub, err := queries.GetPublisher(r.Context(), *attrs.Copublisher)
+		if err != nil {
+			return josh.NotFound(josh.Error{
+				Detail: "copublisher not found",
+				Code:   "copublisher-404",
+				Source: josh.SourcePointer("/data/attributes/copublisher"),
+			})
+		}
+		if coPub.Moderation != db.ModerationApproved {
+			return josh.Forbidden(josh.Error{
+				Detail: "copublisher's account is not approved, cannot push apps",
+				Code:   "publisher-blocked",
+				Source: josh.SourcePointer("/data/attributes/copublisher"),
+			})
+		}
 	}
-
 	links, err := json.Marshal(attrs.Links)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to save links", err)
@@ -144,6 +154,14 @@ func PutApp(r josh.Req) josh.Resp {
 
 	// App doesn't exist yet, create it.
 	if err == pgx.ErrNoRows {
+		owned := strings.HasPrefix(body.ID, publisher.ID+".")
+		if !owned {
+			return josh.BadRequest(josh.Error{
+				Detail: "app ID must start with `" + publisher.ID + ".`",
+				Source: josh.SourcePointer("/data/id"),
+				Code:   "bad-id",
+			})
+		}
 		params := db.AddAppParams{
 			ID:          body.ID,
 			Name:        attrs.Name,
@@ -168,12 +186,29 @@ func PutApp(r josh.Req) josh.Resp {
 		return shared.ServerErrorR(r, "failed to check email availability", err)
 	}
 
-	_ = app
-	return josh.BadRequest(josh.Error{
-		Detail: "you've already registered an app with this ID",
-		Source: josh.SourcePointer("/data/id"),
-		Code:   "bad-id",
+	// App already exists, update it.
+	owned := app.Publisher == publisher.ID || (app.Copublisher != nil && app.Copublisher == &app.Publisher)
+	if !owned {
+		return josh.Forbidden(josh.Error{
+			Detail: "you don't own the app, cannot update it",
+			Code:   "app-403",
+		})
+	}
+	app, err = queries.UpdateApp(r.Context(), db.UpdateAppParams{
+		ID:         body.ID,
+		Name:       attrs.Name,
+		Links:      links,
+		Short:      attrs.Short,
+		Details:    attrs.Details,
+		Players:    int16(attrs.Players),
+		Visibility: attrs.Visibility,
+		Download:   attrs.Download,
+		Icon:       attrs.Icon,
 	})
+	if err != nil {
+		return shared.ServerErrorR(r, "failed to update app", err)
+	}
+	return josh.Ok(app)
 }
 
 func formatShortApp(app db.App) josh.Data[ShortApp] {

@@ -20,3 +20,17 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *;
 
 -- name: SetAppModeration :one
 UPDATE apps SET moderation = $1 WHERE id = $2 RETURNING *;
+
+-- name: UpdateApp :one
+UPDATE "apps"
+SET
+  "name"        = @name,
+  "short"       = @short,
+  "details"     = @details,
+  "players"     = @players,
+  "visibility"  = @visibility,
+  "download"    = @download,
+  "icon"        = @icon,
+  "links"       = @links
+WHERE "id" = @id
+RETURNING *;
