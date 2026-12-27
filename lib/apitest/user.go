@@ -47,7 +47,7 @@ func (u *TestUser) doReader(method, path string, body io.Reader) *http.Response 
 	req.Header.Set("Authorization", "Bearer "+u.token)
 	req.Header.Set("Accept", "application/vnd.api+json")
 	req.Header.Set("Content-Type", "application/vnd.api+json")
-	req.Header.Set("X-Api-Version", "2025-06-09")
+	req.Header.Set("X-Api-Version", "2026-12-26")
 	resp, err := client.Do(req)
 	c.is.NoErr(err)
 	return resp

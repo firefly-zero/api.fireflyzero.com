@@ -34,6 +34,7 @@ type App struct {
 	Download   *string           `json:"download"`
 	Icon       *string           `json:"icon"`
 	Warning    *string           `json:"warning"`
+	Categories []string          `json:"categories"`
 	Links      map[string]string `json:"links"`
 }
 
@@ -153,6 +154,7 @@ func PutApp(r josh.Req) josh.Resp {
 			Visibility: attrs.Visibility,
 			Author:     author.ID,
 			Download:   attrs.Download,
+			Categories: attrs.Categories,
 			Icon:       attrs.Icon,
 		}
 		app, err := queries.AddApp(r.Context(), params)

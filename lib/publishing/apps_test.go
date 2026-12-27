@@ -96,6 +96,7 @@ func TestAddApp(t *testing.T) {
 			"visibility": "public",
 			"download": "https://example.com/download/orthanc",
 			"icon": "fa-solid fa-chess-rook",
+			"categories": ["type/game"],
 			"links": {}
 		}
 	}}`)

@@ -7,11 +7,11 @@ import (
 	"github.com/matryer/is"
 )
 
-func TestListCategories_Empty(t *testing.T) {
+func TestListCategories(t *testing.T) {
 	t.Parallel()
 	is := is.New(t)
 	c := apitest.NewClient(t)
 	r := c.Get("/categories")
-	c.EqBody(r, `{"data": []}`)
+	c.EqBody(r, `{"data": objects}`)
 	is.Equal(r.StatusCode, 200)
 }

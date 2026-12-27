@@ -61,22 +61,13 @@ CREATE TABLE authors (
     "updated_at"        timestamptz     NOT NULL DEFAULT now()
 );
 
-CREATE TABLE categories (
-    "id"                integer         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "group"             varchar(32)     NOT NULL                CHECK ("group" <> ''),
-    "slug"              varchar(32)     NOT NULL                CHECK ("slug" <> ''),
-    "name"              varchar(64)     NOT NULL                CHECK ("name" <> ''),
-    "icon"              varchar(32)     NULL DEFAULT NULL       CHECK ("icon" <> ''),
-
-    UNIQUE ("group", "slug")
-);
-
 CREATE TABLE apps (
     "id"                varchar(33)     NOT NULL UNIQUE         CHECK ("id" <> ''),
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
     "author"            varchar(16)     NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "details"           text            NOT NULL                CHECK ("details" <> ''),
+    "categories"        varchar(64)[]   NOT NULL                CHECK (array_length("categories", 1) > 0),
 
     -- Binary mask for the number of supported players.
     "players"           smallint        NOT NULL DEFAULT 1,
@@ -95,21 +86,12 @@ CREATE TABLE apps (
     "updated_at"        timestamptz     NOT NULL DEFAULT now()
 );
 
-CREATE TABLE app_categories (
-    "app"               varchar(33)     NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
-    "category"          integer         NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
-
-    UNIQUE ("app", "category")
-);
-
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
 
-DROP TABLE app_categories;
 DROP TABLE apps;
-DROP TABLE categories;
 DROP TABLE authors;
 DROP TABLE products;
 
