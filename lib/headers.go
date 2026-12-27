@@ -47,7 +47,7 @@ func withHeaders(h josh.Handler) josh.Handler {
 		if err != nil {
 			return josh.BadRequest(josh.Error{Detail: "invalid X-Api-Version"})
 		}
-		if versionDate.Year() < 2025 {
+		if versionDate.Year() < 2026 {
 			return josh.BadRequest(josh.Error{Detail: "unsupported X-Api-Version"})
 		}
 

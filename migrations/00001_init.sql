@@ -62,7 +62,7 @@ CREATE TABLE authors (
 );
 
 CREATE TABLE categories (
-    "id"                smallint        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "id"                integer         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "group"             varchar(32)     NOT NULL                CHECK ("group" <> ''),
     "slug"              varchar(32)     NOT NULL                CHECK ("slug" <> ''),
     "name"              varchar(64)     NOT NULL                CHECK ("name" <> ''),
@@ -74,7 +74,7 @@ CREATE TABLE categories (
 CREATE TABLE apps (
     "id"                varchar(33)     NOT NULL UNIQUE         CHECK ("id" <> ''),
     "name"              varchar(40)     NOT NULL                CHECK ("name" <> ''),
-    "author"         varchar(16)     NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+    "author"            varchar(16)     NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
     "short"             varchar(140)    NOT NULL                CHECK ("short" <> ''),
     "details"           text            NOT NULL                CHECK ("details" <> ''),
 
@@ -83,7 +83,7 @@ CREATE TABLE apps (
     "visibility"        visibility      NOT NULL DEFAULT 'public',
     "moderation"        moderation      NOT NULL DEFAULT 'pending',
 
-    "coauthor"       varchar(16)     NULL DEFAULT NULL REFERENCES authors(id) ON DELETE SET NULL,
+    "coauthor"          varchar(16)     NULL DEFAULT NULL REFERENCES authors(id) ON DELETE SET NULL,
     "badge_text"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_text" <> ''),
     "badge_icon"        varchar(32)     NULL DEFAULT NULL       CHECK ("badge_icon" <> ''),
     "download"          varchar(512)    NULL DEFAULT NULL       CHECK ("download" <> ''),
@@ -97,7 +97,7 @@ CREATE TABLE apps (
 
 CREATE TABLE app_categories (
     "app"               varchar(33)     NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
-    "category"          smallint        NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    "category"          integer         NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
 
     UNIQUE ("app", "category")
 );
