@@ -161,6 +161,17 @@ var categories = []Group{
 	}},
 }
 
+func categoryExists(fullSlug string) bool {
+	for _, group := range categories {
+		for _, cat := range group.Categories {
+			if fullSlug == group.Slug+"/"+cat.Slug {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // GET /categories
 //
 // List all app categories.

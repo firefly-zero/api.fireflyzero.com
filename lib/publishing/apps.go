@@ -128,6 +128,15 @@ func PutApp(r josh.Req) josh.Resp {
 		return josh.BadRequest(josh.Error{Detail: err.Error()})
 	}
 	attrs := body.Attributes
+	for _, cat := range attrs.Categories {
+		if !categoryExists(cat) {
+			return josh.BadRequest(josh.Error{
+				Detail: "Category not found: " + cat,
+				Code:   "category-404",
+				Source: josh.SourcePointer("/data/attributes/categories"),
+			})
+		}
+	}
 	links, err := json.Marshal(attrs.Links)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to save links", err)
