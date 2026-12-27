@@ -15,3 +15,15 @@ VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
 
 -- name: SetAuthorModeration :one
 UPDATE authors SET moderation = $1 WHERE id = $2 RETURNING *;
+
+-- name: UpdateAuthor :one
+UPDATE "authors"
+SET
+  "name"        = @name,
+  "short"       = @short,
+  "details"     = @details,
+  "pronouns"    = @pronouns,
+  "visibility"  = @visibility,
+  "links"       = @links
+WHERE "id" = @id
+RETURNING *;

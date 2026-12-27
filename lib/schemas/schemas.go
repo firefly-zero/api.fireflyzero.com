@@ -39,7 +39,7 @@ func init() {
 		P("pronouns", Nullable(S(MinLen(3), MaxLen(17), Pattern(`^[a-z]{1,8}/[a-z]{1,8}$`)))),
 	))
 
-	category := S(MinLen(9), MaxLen(65), Pattern(`^[a-z]{4,}/[a-z0-9]+$`))
+	category := S(MinLen(9), MaxLen(65), Pattern(`^[a-z-]{4,}/[a-z0-9-]+$`))
 	add("app", "_put", O(
 		P("name", name),
 		P("short", short),

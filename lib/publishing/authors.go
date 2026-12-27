@@ -1,6 +1,7 @@
 package publishing
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"regexp"
 	"strings"
@@ -41,7 +42,7 @@ func WithMe(h josh.Handler) josh.Handler {
 		if err != nil {
 			if err == pgx.ErrNoRows {
 				return josh.NotFound(josh.Error{
-					Detail: "you haven't registered a author yet",
+					Detail: "you haven't registered an author yet",
 					Code:   "author-404",
 				})
 			}
@@ -132,46 +133,62 @@ func PutAuthor(r josh.Req) josh.Resp {
 			Source: josh.SourcePointer("/data/id"),
 		})
 	}
-	_, err = queries.GetAuthorByEmail(r.Context(), string(email))
-	if err != pgx.ErrNoRows {
-		if err != nil {
-			return shared.ServerErrorR(r, "failed to check email availability", err)
-		}
-		return josh.BadRequest(josh.Error{
-			Detail: "you've already registered a author",
-		})
-	}
-	_, err = queries.GetAuthor(r.Context(), body.ID)
-	if err != pgx.ErrNoRows {
-		if err != nil {
-			return shared.ServerErrorR(r, "failed to check ID availability", err)
-		}
-		return josh.BadRequest(josh.Error{
-			Detail: "the given ID is already taken",
-			Source: josh.SourcePointer("/data/id"),
-		})
-	}
 	links, err := json.Marshal(attrs.Links)
 	if err != nil {
 		return shared.ServerErrorR(r, "failed to save links", err)
 	}
 
-	// Save the user in the DB.
-	params := db.AddAuthorParams{
-		ID:       body.ID,
-		Email:    email,
-		Name:     attrs.Name,
-		Links:    links,
-		Short:    attrs.Short,
-		Details:  attrs.Details,
-		Pronouns: attrs.Pronouns,
+	author, err := queries.GetAuthorByEmail(r.Context(), string(email))
+	if err == pgx.ErrNoRows {
+		_, err = queries.GetAuthor(r.Context(), body.ID)
+		if err != pgx.ErrNoRows {
+			if err != nil {
+				return shared.ServerErrorR(r, "failed to check ID availability", err)
+			}
+			return josh.BadRequest(josh.Error{
+				Detail: "the given ID is already taken",
+				Source: josh.SourcePointer("/data/id"),
+			})
+		}
+		author, err = queries.AddAuthor(r.Context(), db.AddAuthorParams{
+			ID:       body.ID,
+			Email:    email,
+			Name:     attrs.Name,
+			Links:    links,
+			Short:    attrs.Short,
+			Details:  attrs.Details,
+			Pronouns: attrs.Pronouns,
+		})
+		if err != nil {
+			return shared.ServerErrorR(r, "failed to create author", err)
+		}
+		return josh.Created(formatAuthor(author))
+
 	}
-	author, err := queries.AddAuthor(r.Context(), params)
 	if err != nil {
-		return shared.ServerErrorR(r, "failed to create author", err)
+		return shared.ServerErrorR(r, "failed to check email availability", err)
 	}
 
-	return josh.Created(formatAuthor(author))
+	// Author already exists, update it.
+	if author.ID != body.ID {
+		josh.BadRequest(josh.Error{
+			Detail: "you already have an author registered with a different ID",
+			Source: josh.SourcePointer("/data/id"),
+		})
+	}
+	author, err = queries.UpdateAuthor(r.Context(), db.UpdateAuthorParams{
+		ID:         body.ID,
+		Name:       attrs.Name,
+		Short:      attrs.Short,
+		Details:    attrs.Details,
+		Pronouns:   attrs.Pronouns,
+		Visibility: cmp.Or(attrs.Visibility, db.VisibilityPublic),
+		Links:      links,
+	})
+	if err != nil {
+		return shared.ServerErrorR(r, "failed to update author", err)
+	}
+	return josh.Ok(author)
 }
 
 func formatShortAuthor(p db.Author) josh.Data[ShortAuthor] {
